@@ -359,7 +359,7 @@ kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--ch2);border:1px so
  <button class="it" data-save="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg><span>שמירה כ-PDF<small>טקסט המקור נשאר ניתן לחיפוש</small></span></button>
  <button class="it" data-save="flat"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg><span>שמירה משוטחת<small>כל עמוד הופך לתמונה; מוחק לחלוטין טקסט מושחר</small></span></button>
  <hr>
- <button class="it" data-conv="docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg><span>המרה ל-Word<small>שמירה על המראה, או טקסט זורם</small></span></button>
+ <button class="it" data-conv="docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg><span>המרה ל-Word<small>מסמך מובנה עם טבלאות, מימין לשמאל</small></span></button>
  <button class="it" data-conv="pptx"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8 M12 17v4 M9 9h4a2 2 0 0 1 0 4H9V8"/></svg><span>המרה ל-PowerPoint<small>שקף לכל עמוד, טקסט שאפשר לערוך</small></span></button>
  <button class="it" data-conv="xlsx"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg><span>המרה ל-Excel<small>פריסה כמו במקור, או טבלאות נתונים</small></span></button>
 </div>
@@ -403,7 +403,7 @@ let toastT;
 function toast(m,ms=3800){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)}
 function busy(m){const b=$('#busy');if(m===false){b.hidden=true;return}$('#busyT').textContent=m;b.hidden=false}
 if(!pdfjs||!PL){$('.drop p').textContent='לא הצלחנו לטעון את רכיבי ה-PDF. בדקו את החיבור לאינטרנט ורעננו את הדף.';return}
-pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+pdfjs.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
 
 const dpr=Math.min(2,window.devicePixelRatio||1);
 const FONTS={'Assistant':"Assistant,Arial,sans-serif",'Rubik':"Rubik,Arial,sans-serif",'Frank Ruhl Libre':"'Frank Ruhl Libre',David,'Times New Roman',serif",'Arial':"Arial,Helvetica,sans-serif",'Amatic SC':"'Amatic SC',cursive",'Courier':"'Courier New',monospace"};
@@ -870,7 +870,7 @@ const baseName=()=>(S.name||'מסמך').replace(/\.pdf$/i,'').replace(/[^\p{L}\p
 async function convert(kind){if(!S.pdf)return toast('אין מסמך פתוח');$$('.pop').forEach(p=>p.hidden=true);blurText();
  const names={docx:'קובץ ה-Word',pptx:'קובץ ה-PowerPoint',xlsx:'קובץ ה-Excel'};
  const mode=await askMode(kind);if(!mode)return;busy('טוען את רכיב ההמרה…');
- try{await loadFonts();const blob=kind==='docx'?(mode==='layout'?await toDocxLayout():await toDocx()):kind==='pptx'?await toPptx():(mode==='layout'?await toXlsxLayout():await toXlsx());busy(false);if(blob)await deliver(blob,`${baseName()}.${kind}`,names[kind])}
+ try{await loadFonts();const blob=kind==='docx'?(mode==='struct'?await toDocxStruct():mode==='layout'?await toDocxLayout():await toDocx()):kind==='pptx'?await toPptx():(mode==='layout'?await toXlsxLayout():await toXlsx());busy(false);if(blob)await deliver(blob,`${baseName()}.${kind}`,names[kind])}
  catch(e){console.error(e);busy(false);toast('ההמרה נכשלה: '+(e?.message||e),6000)}}
 async function toDocx(){const D=await lib('docx');const n=S.pages.length;const P0=S.pages[0];const children=[];let textFound=false;
  const all=[];for(let i=0;i<n;i++){busy(`ממיר לוורד: עמוד ${i+1} מתוך ${n}…`);all.push((await pageLines(i)).filter(l=>!coveredByMask(i,l)))}
@@ -917,10 +917,88 @@ async function prepLayout(i,sc){const cv=await renderPage(i,sc,true);const c=cv.
   c.putImageData(im,X0,Y0)}
  return {cv,boxes}}
 async function askMode(kind){const T={docx:['המרה ל-Word','איך להמיר את המסמך?'],xlsx:['המרה ל-Excel','איך להמיר את המסמך?']}[kind];if(!T)return 'layout';
- const opts=kind==='docx'?[['layout','שמירה על המראה המקורי','מומלץ לטפסים ולמסמכים מעוצבים. העיצוב נשמר, וכל טקסט נמצא בתיבה שאפשר לערוך.'],['flow','טקסט זורם','לעריכת תוכן ארוך: פסקאות, כותרות וטבלאות. העיצוב לא נשמר.']]:[['layout','פריסה כמו במקור','כל טקסט בתא במקום שבו הוא מופיע בעמוד, כך שהגיליון נראה כמו הטופס.'],['flow','טבלאות נתונים','לניתוח נתונים: טבלאות מזוהות לעמודות, ומספרים כמספרים.']];
+ const opts=kind==='docx'?[['struct','מסמך Word מובנה (מומלץ)','כמו תבנית Word: מימין לשמאל, טבלאות אמיתיות, שדות מילוי עם קו, תיבות סימון ופסקאות רגילות.'],['layout','העתק מדויק של המראה','העמוד נשמר כרקע, וכל טקסט בתיבה שאפשר לערוך. מתאים להדפסה ולתיקונים קטנים.'],['flow','טקסט זורם בלבד','רק התוכן: פסקאות, כותרות וטבלאות, בלי העיצוב.']]:[['layout','פריסה כמו במקור','כל טקסט בתא במקום שבו הוא מופיע בעמוד, כך שהגיליון נראה כמו הטופס.'],['flow','טבלאות נתונים','לניתוח נתונים: טבלאות מזוהות לעמודות, ומספרים כמספרים.']];
  return new Promise(res=>{const m=$('#cvM');$('#cvT').textContent=T[0];$('#cvQ').textContent=T[1];
   $('#cvOpts').innerHTML=opts.map(([v,t,d],k)=>`<button class="cvo${k?'':' on'}" data-v="${v}"><b>${t}</b><small>${d}</small></button>`).join('');m.hidden=false;$('#cvOpts button').focus();
   const done=v=>{m.hidden=true;$('#cvOpts').onclick=$('#cvNo').onclick=null;res(v)};$('#cvOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(b.dataset.v)};$('#cvNo').onclick=()=>done(null)})}
+
+/* ---------- Word: structured document (tables, fields, RTL) ---------- */
+async function toDocxStruct(){const D=await lib('docx');const n=S.pages.length;const sections=[];const tw=(t,sz,b)=>{MC.font=`${b?'700 ':''}100px Arial,'Liberation Sans',sans-serif`;return MC.measureText(String(t).replace(/[\u202A-\u202E]/g,'')).width/100*sz};
+ const NONE={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},LINE={style:D.BorderStyle.SINGLE,size:6,color:'000000'};
+ for(let i=0;i<n;i++){busy(`בונה מסמך Word: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const sc=3;const cv=await renderPage(i,sc,true);const cx=cv.getContext('2d',{willReadFrequently:true});
+  const g=await pageGeom(i);const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));
+  const inBox=(x,y,b,p=0)=>x>=b.x0-p&&x<=b.x1+p&&y>=b.y0-p&&y<=b.y1+p;
+  const pics=[...g.IM.map(b=>({...b})),...g.G.map(b=>({...b}))];
+  // text segments
+  let segs=[];for(const l of lines)for(const sg of (l.segs.length?l.segs:[{x0:l.x0,x1:l.x1,text:l.text,items:l.items}])){if(!sg.text)continue;const cxm=(sg.x0+sg.x1)/2,cym=l.base-l.fh*.4;if(pics.some(b=>inBox(cxm,cym,b)))continue;
+   const it=sg.items||l.items;const bold=it.every(t=>t.bold);const plain=sg.text.replace(/[\u202A-\u202E]/g,'');const need=tw(plain,l.fh,bold),avail=Math.max(4,sg.x1-sg.x0);const size=need>avail*1.04?Math.max(l.fh*.75,l.fh*avail/need):l.fh;
+   const colr=sampleColors(cx,sg.x0*sc,(l.base-l.fh*.82)*sc,(sg.x1-sg.x0)*sc,l.fh*1.04*sc).fg;const dark=colr[0]+colr[1]+colr[2]<200;
+   segs.push({kind:'t',x0:sg.x0,x1:sg.x1,base:l.base,fh:l.fh,size,bold,text:HEB.test(plain)?sg.text:(/\s/.test(plain.trim())?'\u202A'+plain+'\u202C':plain),rtl:HEB.test(plain),color:dark?'000000':hex(...colr)})}
+  // grid components
+  const Hs=g.H.filter(h=>h.x1-h.x0>3),Vs=g.V.filter(v=>v.y1-v.y0>6);const par=[...Array(Hs.length+Vs.length).keys()];const fnd=x=>par[x]===x?x:(par[x]=fnd(par[x]));
+  Hs.forEach((h,a)=>Vs.forEach((v,b)=>{if(v.x>=h.x0-2.5&&v.x<=h.x1+2.5&&h.y>=v.y0-2.5&&h.y<=v.y1+2.5)par[fnd(a)]=fnd(Hs.length+b)}));
+  const comps={};Hs.forEach((h,a)=>{(comps[fnd(a)]??={H:[],V:[]}).H.push(h)});Vs.forEach((v,b)=>{(comps[fnd(Hs.length+b)]??={H:[],V:[]}).V.push(v)});
+  const tables=[],loose=[];for(const c of Object.values(comps)){if(c.H.length>=2&&c.V.length>=2){tables.push({...c,x0:Math.min(...c.V.map(v=>v.x),...c.H.map(h=>h.x0)),x1:Math.max(...c.V.map(v=>v.x),...c.H.map(h=>h.x1)),y0:Math.min(...c.H.map(h=>h.y),...c.V.map(v=>v.y0)),y1:Math.max(...c.H.map(h=>h.y),...c.V.map(v=>v.y1))})}else loose.push(...c.H)}
+  tables.sort((a,b)=>a.y0-b.y0);
+  const fields=loose.filter(h=>h.x1-h.x0>=10).map(h=>({kind:'f',x0:h.x0,x1:h.x1,y:h.y,base:h.y-2,fh:10}));
+  const allX=[...segs.flatMap(e=>[e.x0,e.x1]),...Hs.flatMap(h=>[h.x0,h.x1]),...Vs.map(v=>v.x)],allY=[...segs.map(e=>e.base-e.fh),...Hs.map(h=>h.y),...Vs.flatMap(v=>[v.y0,v.y1])];
+  const X0=Math.max(6,Math.min(...allX)-2),X1=Math.min(P.w-6,Math.max(...allX)+2),Y0=Math.max(6,Math.min(...allY)-4);
+  // build paragraphs for a container
+  const paras=(els,box,topY,opts={})=>{const out=[];const flds=els.filter(e=>e.kind==='f');let txt=els.filter(e=>e.kind==='t');
+   for(const f of flds){f.vals=txt.filter(t=>t.base<=f.y+2&&t.base>=f.y-Math.max(16,t.fh*1.9)&&Math.min(t.x1,f.x1)-Math.max(t.x0,f.x0)>(t.x1-t.x0)*.4);txt=txt.filter(t=>!f.vals.includes(t))}
+   const items=[...txt,...flds].sort((a,b)=>a.base-b.base);const rows=[];for(const e of items){const r=rows.find(r=>Math.abs(r.base-e.base)<Math.max(4,e.fh*.6));if(r){r.els.push(e);r.fh=Math.max(r.fh,e.fh)}else rows.push({base:e.base,fh:e.fh,els:[e]})}
+   rows.sort((a,b)=>a.base-b.base);const right=box.x1-(opts.pad||0),width=box.x1-box.x0-2*(opts.pad||0);let prevBottom=topY;
+   for(let k=0;k<rows.length;k++){let r=rows[k];const els=r.els.sort((a,b)=>b.x1-a.x1);const fh=r.fh;
+    const one=els.length===1&&els[0].kind==='t'?els[0]:null;let prose=null;
+    if(one&&right-one.x1<6&&(one.x1-one.x0)>width*.7){prose=[one];while(k+1<rows.length){const nx=rows[k+1];const o=nx.els.length===1&&nx.els[0].kind==='t'?nx.els[0]:null;if(o&&right-o.x1<6&&Math.abs(o.size-one.size)<.6&&nx.base-rows[k].base<fh*1.8&&(prose.at(-1).x1-prose.at(-1).x0)>width*.7&&!/^[\u202A\s]*(\(?\d+[).]|[א-ת][.)]\s|[•\-–]\s)/.test(o.text)){prose.push(o);k++}else break}}
+    const top=r.base-fh*.92;const before=Math.max(0,Math.round((top-prevBottom)*20));const lastBase=prose?prose.at(-1).base:r.base;prevBottom=lastBase+fh*.28;
+    const lineH=prose&&prose.length>1?(lastBase-r.base)/(prose.length-1):fh*1.2;const spacing={before,after:0,line:Math.round(lineH*20),lineRule:D.LineRuleType.EXACT};
+    const run=(e,extra={})=>new D.TextRun({text:e.text,bold:e.bold,boldComplexScript:e.bold,size:Math.max(10,Math.round(e.size*2)),sizeComplexScript:Math.max(10,Math.round(e.size*2)),font:{ascii:'Arial',hAnsi:'Arial',cs:'Arial'},rightToLeft:e.rtl,color:e.color,...extra});
+    if(prose){out.push(new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.START,spacing,children:prose.flatMap((e,q)=>q?[new D.TextRun({text:' '}),run(e)]:[run(e)])}));continue}
+    if(one&&Math.abs((one.x0+one.x1)/2-(box.x0+box.x1)/2)<width*.05){out.push(new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.CENTER,spacing,children:[run(one)]}));continue}
+    const stops=[],kids=[];let cur=0;const tab=(pos,u)=>{pos=Math.max(cur+1,pos);stops.push({type:D.TabStopType.START,position:Math.round(pos*20)});kids.push(new D.TextRun({children:[new D.Tab()],...(u?{underline:{type:D.UnderlineType.SINGLE,color:'000000'}}:{})}));cur=pos};
+    for(const e of els){const dR=Math.max(0,right-e.x1);
+     if(e.kind==='t'){if(dR-cur>3)tab(dR,false);kids.push(run(e));cur=Math.max(cur,dR)+tw(e.text,e.size,e.bold)}
+     else{const dL=Math.max(0,right-e.x0);if(dR-cur>2)tab(dR,false);const vals=(e.vals||[]).sort((a,b)=>b.x1-a.x1);
+      for(const v of vals){const vr=Math.max(0,right-v.x1);if(vr-cur>3)tab(vr,true);kids.push(run(v,{underline:{type:D.UnderlineType.SINGLE,color:'000000'}}));cur=Math.max(cur,vr)+tw(v.text,v.size,v.bold)}
+      if(dL-cur>2)tab(dL,true)}}
+    out.push(new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.START,spacing,tabStops:stops,children:kids}))}
+   return {paras:out,bottom:prevBottom}};
+  // table builder
+  const mkTable=t=>{const snap=(arr)=>{const o=[];arr.sort((a,b)=>a-b).forEach(v=>{if(!o.length||v-o.at(-1)>2)o.push(v)});return o};
+   const xs=snap([t.x0,t.x1,...t.V.map(v=>v.x)]),ys=snap([t.y0,t.y1,...t.H.map(h=>h.y)]);const nc=xs.length-1,nr=ys.length-1;
+   const hasV=(x,a,b)=>t.V.some(v=>Math.abs(v.x-x)<2&&Math.min(v.y1,b)-Math.max(v.y0,a)>=(b-a)*.6),hasH=(y,a,b)=>t.H.some(h=>Math.abs(h.y-y)<2&&Math.min(h.x1,b)-Math.max(h.x0,a)>=(b-a)*.6);
+   const L=c=>xs[nc-1-c],Rr=c=>xs[nc-c];const seen=new Set(),cells=[];
+   for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){if(seen.has(r+','+c))continue;let w=1;while(c+w<nc&&!seen.has(r+','+(c+w))&&!hasV(L(c+w-1),ys[r],ys[r+1]))w++;
+    let h=1;while(r+h<nr){const x0=L(c+w-1),x1=Rr(c);let ok=!hasH(ys[r+h],x0,x1);for(let q=1;q<w&&ok;q++)if(hasV(L(c+q-1),ys[r+h],ys[r+h+1]))ok=false;if(!ok)break;h++}
+    for(let a=0;a<h;a++)for(let b=0;b<w;b++)seen.add((r+a)+','+(c+b));cells.push({r,c,w,h,x0:L(c+w-1),x1:Rr(c),y0:ys[r],y1:ys[r+h]})}
+   const rows=[];for(let r=0;r<nr;r++){const rc=cells.filter(q=>q.r===r).sort((a,b)=>a.c-b.c);
+    rows.push(new D.TableRow({height:{value:Math.round((ys[r+1]-ys[r])*20),rule:D.HeightRule.ATLEAST},cantSplit:true,children:rc.map(q=>{
+     const box={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1};const els=[...segs.filter(e=>inBox((e.x0+e.x1)/2,e.base-e.fh*.35,box)),...fields.filter(f=>inBox((f.x0+f.x1)/2,f.y,box,.5))];
+     els.forEach(e=>e.used=true);const {paras:ps}=paras(els,box,q.y0+1,{pad:3});
+     return new D.TableCell({columnSpan:q.w>1?q.w:undefined,rowSpan:q.h>1?q.h:undefined,width:{size:Math.round((q.x1-q.x0)*20),type:D.WidthType.DXA},
+      margins:{top:0,bottom:0,left:60,right:60},verticalAlign:D.VerticalAlign.TOP,
+      borders:{top:hasH(q.y0,q.x0,q.x1)?LINE:NONE,bottom:hasH(q.y1,q.x0,q.x1)?LINE:NONE,right:hasV(q.x1,q.y0,q.y1)?LINE:NONE,left:hasV(q.x0,q.y0,q.y1)?LINE:NONE},
+      children:ps.length?ps:[new D.Paragraph({children:[],spacing:{before:0,after:0,line:Math.round(Math.min(12,(q.y1-q.y0)*.8)*20),lineRule:D.LineRuleType.EXACT}})]})})}))}
+   return new D.Table({rows,visuallyRightToLeft:true,layout:D.TableLayoutType.FIXED,columnWidths:Array.from({length:nc},(_,c)=>Math.round((Rr(c)-L(c))*20)),width:{size:Math.round((t.x1-t.x0)*20),type:D.WidthType.DXA},
+    indent:{size:Math.round(Math.max(0,X1-t.x1)*20),type:D.WidthType.DXA},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE,insideHorizontal:NONE,insideVertical:NONE}})};
+  // assemble page
+  const kids=[];const tablesB=tables.map(t=>({t,top:t.y0}));
+  const freeEls=()=>[...segs.filter(e=>!e.used&&!tables.some(t=>inBox((e.x0+e.x1)/2,e.base-e.fh*.35,t))),...fields.filter(f=>!f.used&&!tables.some(t=>inBox((f.x0+f.x1)/2,f.y,t,1)))];
+  const pageBox={x0:X0,x1:X1};let cursor=Y0;const free=freeEls();
+  const tableObjs=tables.map(t=>({t,obj:mkTable(t)}));
+  for(let k=0;k<=tables.length;k++){const lim=k<tables.length?tables[k].y0:Infinity;const chunk=free.filter(e=>e.base>=cursor-2&&e.base<lim&&!e.done);chunk.forEach(e=>e.done=true);
+   if(chunk.length){const {paras:ps,bottom}=paras(chunk,pageBox,cursor);kids.push(...ps);cursor=bottom}
+   if(k<tables.length){const t=tables[k];const gap=Math.max(1,t.y0-cursor);kids.push(new D.Paragraph({spacing:{before:0,after:0,line:Math.round(gap*20),lineRule:D.LineRuleType.EXACT},children:[]}));kids.push(tableObjs[k].obj);cursor=t.y1}}
+  // pictures (logo, signature) as floating images
+  const picRuns=[];for(const b of pics){const x=Math.max(0,b.x0),y=Math.max(0,b.y0),w=Math.min(P.w,b.x1)-x,h=Math.min(P.h,b.y1)-y;if(w<4||h<4)continue;const cc=document.createElement('canvas');cc.width=Math.round(w*sc);cc.height=Math.round(h*sc);const c2=cc.getContext('2d');c2.drawImage(cv,x*sc,y*sc,w*sc,h*sc,0,0,cc.width,cc.height);
+   const id=c2.getImageData(0,0,cc.width,cc.height),d=id.data;for(let q=0;q<d.length;q+=4)if(d[q]>245&&d[q+1]>245&&d[q+2]>245)d[q+3]=0;c2.putImageData(id,0,0);
+   picRuns.push(new D.ImageRun({data:await cvBytes(cc),transformation:{width:Math.round(w/72*96),height:Math.round(h/72*96)},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(x*12700)},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:Math.round(y*12700)},allowOverlap:true,behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}}))}
+  if(picRuns.length)kids.unshift(new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:picRuns}));
+  if(!kids.length)kids.push(new D.Paragraph({children:[]}));
+  sections.push({properties:{page:{size:{width:Math.round(P.w*20),height:Math.round(P.h*20)},margin:{top:Math.round(Math.max(0,Y0-14)*20),bottom:200,left:Math.round(X0*20),right:Math.round((P.w-X1)*20),header:0,footer:0}}},children:kids})}
+ const doc=new D.Document({creator:'PDF Studio',styles:{default:{document:{run:{font:'Arial',size:20,rightToLeft:true},paragraph:{bidirectional:true}}}},sections});
+ return D.Packer.toBlob(doc)}
 async function toDocxLayout(){const D=await lib('docx');const n=S.pages.length;const sections=[];
  for(let i=0;i<n;i++){busy(`ממיר לוורד: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const {cv,boxes}=await prepLayout(i,2.2);
   const kids=[new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[new D.ImageRun({data:await cvBytes(cv,'image/jpeg',.94),transformation:{width:Math.round(P.w/72*96),height:Math.round(P.h/72*96)},
@@ -966,7 +1044,39 @@ async function toXlsx(){const X=await lib('xlsx');const wb=X.utils.book_new();co
  if(anyHeb)wb.Workbook={Views:[{RTL:true}]};
  return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
-window.__ps={pageLines:i=>pageLines(i),blocks:l=>blocks(l),S};
+
+/* ---------- PDF geometry (lines, boxes, images) ---------- */
+async function pageGeom(i){const P=S.pages[i];if(P.geom)return P.geom;const ol=await P.page.getOperatorList();const O=pdfjs.OPS,U=pdfjs.Util;
+ let ctm=[1,0,0,1,0,0],lw=1,fc=[0,0,0],sc=[0,0,0];const st=[];let pend=[];const H=[],V=[],R=[],IM=[],G=[];let curveBox=null;
+ const pt=(x,y)=>{const q=U.applyTransform([x,y],ctm);return P.vp.convertToViewportPoint(q[0],q[1])};
+ const col=a=>Array.isArray(a)&&a.length>=3&&typeof a[0]==='number'?a.slice(0,3):typeof a==='string'&&/^#?[0-9a-f]{6}$/i.test(a)?[0,2,4].map(k=>parseInt(a.replace('#','').substr(k,2),16)):null;
+ const white=c=>c&&c[0]>235&&c[1]>235&&c[2]>235;
+ const seg=(a,b,w,c)=>{if(white(c))return;const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);
+  if(dy<1&&dx>1.5)H.push({y:(a[1]+b[1])/2,x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),w});else if(dx<1&&dy>1.5)V.push({x:(a[0]+b[0])/2,y0:Math.min(a[1],b[1]),y1:Math.max(a[1],b[1]),w})};
+ const scale=()=>Math.hypot(ctm[0],ctm[1])||1;
+ const flush=(stroke,fill)=>{if(curveBox&&(stroke||fill))G.push(curveBox);curveBox=null;for(const p of pend){if(p[0]==='l'){if(stroke)seg(p[1],p[2],lw*scale(),sc)}else{const [x0,y0,x1,y1]=p[1];const w=x1-x0,h=y1-y0;
+   if(fill&&!white(fc)){if(h<=2.6&&w>2)H.push({y:(y0+y1)/2,x0,x1,w:h});else if(w<=2.6&&h>2)V.push({x:(x0+x1)/2,y0,y1,w});else if(w>2&&h>2)R.push({x0,y0,x1,y1,c:fc.slice()})}
+   if(stroke){const c=sc;seg([x0,y0],[x1,y0],lw,c);seg([x0,y1],[x1,y1],lw,c);seg([x0,y0],[x0,y1],lw,c);seg([x1,y0],[x1,y1],lw,c)}}}pend=[]};
+ const F=ol.fnArray,A=ol.argsArray;
+ for(let k=0;k<F.length;k++){const fn=F[k],a=A[k];
+  if(fn===O.save)st.push([ctm,lw,fc,sc]);else if(fn===O.restore){const t=st.pop();if(t)[ctm,lw,fc,sc]=t}
+  else if(fn===O.transform)ctm=U.transform(ctm,a);else if(fn===O.setLineWidth)lw=a[0];
+  else if(fn===O.setFillRGBColor||fn===O.setFillColor){const c=col(a.length===1?a[0]:a);if(c)fc=c}else if(fn===O.setStrokeRGBColor||fn===O.setStrokeColor){const c=col(a.length===1?a[0]:a);if(c)sc=c}
+  else if(fn===O.setFillGray){fc=[a[0]*255,a[0]*255,a[0]*255]}else if(fn===O.setStrokeGray){sc=[a[0]*255,a[0]*255,a[0]*255]}
+  else if(fn===O.constructPath){const ops=a[0],c=a[1];let j=0,cur=null,start=null;
+   for(const op of ops){if(op===O.moveTo){cur=start=pt(c[j],c[j+1]);j+=2}else if(op===O.lineTo){const p=pt(c[j],c[j+1]);if(cur)pend.push(['l',cur,p]);cur=p;j+=2}
+    else if(op===O.curveTo||op===O.curveTo2||op===O.curveTo3){const n=op===O.curveTo?6:4;for(let q=0;q<n;q+=2){const pp=pt(c[j+q],c[j+q+1]);curveBox=curveBox?[Math.min(curveBox[0],pp[0]),Math.min(curveBox[1],pp[1]),Math.max(curveBox[2],pp[0]),Math.max(curveBox[3],pp[1])]:[pp[0],pp[1],pp[0],pp[1]]}cur=pt(c[j+n-2],c[j+n-1]);j+=n}
+    else if(op===O.closePath){if(cur&&start)pend.push(['l',cur,start]);cur=start}
+    else if(op===O.rectangle){const p1=pt(c[j],c[j+1]),p2=pt(c[j]+c[j+2],c[j+1]+c[j+3]);pend.push(['r',[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]]);j+=4}}}
+  else if(fn===O.stroke||fn===O.closeStroke)flush(true,false);else if(fn===O.fill||fn===O.eoFill)flush(false,true);
+  else if(fn===O.fillStroke||fn===O.eoFillStroke||fn===O.closeFillStroke||fn===O.closeEOFillStroke)flush(true,true);else if(fn===O.endPath){pend=[];curveBox=null}
+  else if(fn===O.paintImageXObject||fn===O.paintInlineImageXObject||fn===O.paintImageMaskXObject||fn===O.paintImageXObjectRepeat){const ps=[[0,0],[1,0],[0,1],[1,1]].map(q=>pt(q[0],q[1]));
+   IM.push({x0:Math.min(...ps.map(q=>q[0])),y0:Math.min(...ps.map(q=>q[1])),x1:Math.max(...ps.map(q=>q[0])),y1:Math.max(...ps.map(q=>q[1]))})}}
+ const mergeL=(L,ax,a0,a1)=>{L.sort((p,q)=>p[ax]-q[ax]||p[a0]-q[a0]);const out=[];for(const l of L){const m=out.find(o=>Math.abs(o[ax]-l[ax])<1.2&&l[a0]<=o[a1]+2&&l[a1]>=o[a0]-2);if(m){m[a0]=Math.min(m[a0],l[a0]);m[a1]=Math.max(m[a1],l[a1])}else out.push({...l})}return out};
+ const GB=[];for(const b of G.map(b=>({x0:b[0]-2,y0:b[1]-2,x1:b[2]+2,y1:b[3]+2}))){const m=GB.find(o=>b.x0<=o.x1&&b.x1>=o.x0&&b.y0<=o.y1&&b.y1>=o.y0);if(m){m.x0=Math.min(m.x0,b.x0);m.y0=Math.min(m.y0,b.y0);m.x1=Math.max(m.x1,b.x1);m.y1=Math.max(m.y1,b.y1)}else GB.push(b)}
+ for(let pass=0;pass<3;pass++)for(let a=0;a<GB.length;a++)for(let b=GB.length-1;b>a;b--){const o=GB[a],q=GB[b];if(q.x0<=o.x1&&q.x1>=o.x0&&q.y0<=o.y1&&q.y1>=o.y0){o.x0=Math.min(o.x0,q.x0);o.y0=Math.min(o.y0,q.y0);o.x1=Math.max(o.x1,q.x1);o.y1=Math.max(o.y1,q.y1);GB.splice(b,1)}}
+ return P.geom={H:mergeL(H,'y','x0','x1'),V:mergeL(V,'x','y0','y1'),R,IM:IM.filter(m=>m.x1-m.x0>4&&m.y1-m.y0>4),G:GB.filter(b=>b.x1-b.x0>8&&b.y1-b.y0>8&&(b.x1-b.x0)<P.w*.6)}}
+window.__ps={pageLines:i=>pageLines(i),blocks:l=>blocks(l),pageGeom:i=>pageGeom(i),S};
 /* ---------- menu, install, rename, close ---------- */
 function openPop(sel,anchor){const p=$(sel);$$('.pop').forEach(x=>{if(x!==p)x.hidden=true});if(!p.hidden){p.hidden=true;return}p.hidden=false;const r=anchor.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;
  let top=r.bottom+6;if(top+ph>innerHeight-8)top=Math.max(8,r.top-ph-6);p.style.top=top+'px';p.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.right-pw))+'px'}
