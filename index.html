@@ -348,14 +348,20 @@ kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--ch2);border:1px so
  </div>
 </div></div>
 
+<div class="modal" id="cvM" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cvT" style="width:min(480px,100%)">
+ <div class="dh"><h2 id="cvT"></h2></div>
+ <div class="dbody"><p id="cvQ" style="margin:0 0 10px;color:var(--mut)"></p><div id="cvOpts" class="cvopts"></div></div>
+ <div class="df"><button class="b" id="cvNo">ביטול</button></div>
+</div></div>
+<style>.cvopts{display:grid;gap:8px}.cvo{display:grid;gap:3px;text-align:start;border:1px solid var(--ln);border-radius:12px;background:var(--ch);padding:12px 14px}.cvo:hover{border-color:var(--ac)}.cvo.on{border:2px solid var(--ac);background:var(--acs)}.cvo small{color:var(--mut);font-size:13px}</style>
 <div class="pop" id="stampPop" hidden><div class="stamps" id="stamps"></div></div>
 <div class="pop" id="savePop" hidden>
  <button class="it" data-save="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg><span>שמירה כ-PDF<small>טקסט המקור נשאר ניתן לחיפוש</small></span></button>
  <button class="it" data-save="flat"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg><span>שמירה משוטחת<small>כל עמוד הופך לתמונה; מוחק לחלוטין טקסט מושחר</small></span></button>
  <hr>
- <button class="it" data-conv="docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg><span>המרה ל-Word<small>טקסט ופסקאות שאפשר לערוך</small></span></button>
+ <button class="it" data-conv="docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg><span>המרה ל-Word<small>שמירה על המראה, או טקסט זורם</small></span></button>
  <button class="it" data-conv="pptx"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8 M12 17v4 M9 9h4a2 2 0 0 1 0 4H9V8"/></svg><span>המרה ל-PowerPoint<small>שקף לכל עמוד, טקסט שאפשר לערוך</small></span></button>
- <button class="it" data-conv="xlsx"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg><span>המרה ל-Excel<small>טבלאות מכל עמוד לגיליון נפרד</small></span></button>
+ <button class="it" data-conv="xlsx"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg><span>המרה ל-Excel<small>פריסה כמו במקור, או טבלאות נתונים</small></span></button>
 </div>
 <div class="pop" id="morePop" hidden>
  <button class="it" data-m="open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>פתיחת קובץ</button>
@@ -565,7 +571,7 @@ async function render(i){const P=S.pages[i];if(!P)return;const key=S.zoom;if(P.r
 async function getText(i){if(S.text[i])return S.text[i];const P=S.pages[i];if(!P)return [];let tc;try{tc=await P.page.getTextContent()}catch(e){return S.text[i]=[]}
  return S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const m=pdfjs.Util.transform(P.vp.transform,it.transform);const fh=Math.hypot(m[2],m[3]);
   if(Math.abs(m[1])>fh*.05||m[0]<=0)return null;const st=tc.styles[it.fontName]||{};
-  return {str:it.str,dir:it.dir,x:m[4],base:m[5],fh,w:it.width,y:m[5]-fh*.9,h:fh*1.15,serif:/serif/i.test(st.fontFamily||'')&&!/sans/i.test(st.fontFamily||''),bold:/bold|black|heavy/i.test(it.fontName+' '+(st.fontFamily||''))}}).filter(Boolean)}
+  return {str:it.str,dir:it.dir,fn:it.fontName,x:m[4],base:m[5],fh,w:it.width,y:m[5]-fh*.9,h:fh*1.15,serif:/serif/i.test(st.fontFamily||'')&&!/sans/i.test(st.fontFamily||''),bold:/bold|black|heavy/i.test(it.fontName+' '+(st.fontFamily||''))}}).filter(Boolean)}
 function buildTL(i){const P=S.pages[i];if(P.tlP)return P.tlP;return P.tlP=getText(i).then(items=>{P.tlEl.replaceChildren(...items.map((t,k)=>{const s=document.createElement('span');s.dataset.k=k;s.textContent=t.str;
   s.style.cssText=`left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;font-size:${t.fh}px`;return s}));markHits(i)})}
 
@@ -805,19 +811,33 @@ const MIR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<'};
 const HEB=/[\u0590-\u05FF\u0600-\u06FF]/,LTRCH=/[A-Za-z0-9\u00C0-\u024F](?:[A-Za-z0-9\u00C0-\u024F .,:%\/+@&_#'\u2019-]*[A-Za-z0-9\u00C0-\u024F%])?/g;
 function visToLog(v){const parts=[];let last=0;v.replace(LTRCH,(m,off)=>{if(off>last)parts.push([v.slice(last,off),0]);parts.push([m,1]);last=off+m.length;return m});if(last<v.length)parts.push([v.slice(last),0]);
  return parts.reverse().map(([t,l])=>l?t:[...t].reverse().map(ch=>MIR[ch]||ch).join('')).join('')}
-function joinItems(arr,rtl){const ord=rtl?arr.slice().reverse():arr;let txt='';ord.forEach((t,k)=>{if(k){const prev=ord[k-1];const gap=rtl?prev.x-(t.x+t.w):t.x-(prev.x+prev.w);if(gap>t.fh*.18&&!/\s$/.test(txt)&&!/^\s/.test(t.s))txt+=' '}txt+=t.s});return txt.replace(/\s+/g,' ').trim()}
-async function pageLines(i){const items=(await getText(i)).slice().sort((a,b)=>a.base-b.base);const lines=[];
+function joinItems(arr,rtl){let ord=arr;
+ if(rtl){ord=[];let run=[];const desc=arr.slice().reverse();const flushRun=()=>{if(run.length){ord.push(...run.reverse());run=[]}};
+  for(const t of desc){if(!HEB.test(t.s)&&/[A-Za-z0-9]/.test(t.s))run.push(t);else{flushRun();ord.push(t)}}flushRun()}
+ if(rtl&&!arr.some(t=>HEB.test(t.s))){const inner=joinItems(arr.slice(),false);return /\s/.test(inner)?'\u202A'+inner+'\u202C':inner}
+ let txt='';ord.forEach((t,k)=>{if(k){const prev=ord[k-1];const gap=Math.abs(rtl&&!(run2(prev)&&run2(t))?prev.x-(t.x+t.w):t.x-(prev.x+prev.w));
+   const comb=/^\S$/.test(prev.s.trim())&&/^\S$/.test(t.s.trim())&&/\d/.test(prev.s+t.s)&&gap<t.fh*1.6;
+   const mix=(HEB.test(prev.s)&&/^\d/.test(t.s.trim()))||(/\d$/.test(prev.s.trim())&&HEB.test(t.s));
+   if(!comb&&(gap>t.fh*.18||(mix&&gap>t.fh*.06))&&!/\s$/.test(txt)&&!/^\s/.test(t.s))txt+=' '}txt+=t.s});
+ return txt.replace(/\s+/g,' ').trim()}
+const run2=t=>!HEB.test(t.s)&&/[A-Za-z0-9]/.test(t.s);
+const SYMCHK=/[34781-9✓✔✗✘xXýþ]/;
+async function pageLines(i){const P=S.pages[i];if(!P.opl)P.opl=P.page.getOperatorList().catch(()=>null);await P.opl;
+ const fname=fn=>{try{return (P.page.commonObjs.has(fn)&&P.page.commonObjs.get(fn).name)||''}catch(e){return ''}};
+ const items=(await getText(i)).map(t=>{const real=fname(t.fn);const sym=/dingbat|wingding|webding|symbol/i.test(real);return {...t,sym,s:'',bold:t.bold||/bold|black|heavy|semibold/i.test(real),serif:t.serif||/david|times|frank|narkis|serif/i.test(real)&&!/sans/i.test(real)}}).sort((a,b)=>a.base-b.base);const lines=[];
  for(const it of items){const ln=lines.find(l=>Math.abs(l.base-it.base)<Math.max(l.fh,it.fh)*.45);if(ln){ln.items.push(it);ln.fh=Math.max(ln.fh,it.fh)}else lines.push({base:it.base,fh:it.fh,items:[it]})}
  for(const l of lines){l.items.sort((a,b)=>a.x-b.x);l.x0=Math.min(...l.items.map(t=>t.x));l.x1=Math.max(...l.items.map(t=>t.x+t.w));
   l.rtl=HEB.test(l.items.map(t=>t.str).join(''));
-  for(const t of l.items){let v=t.str;if(t.dir==='rtl')v=v.replace(/[()[\]{}<>]/g,ch=>MIR[ch]);if(l.rtl&&!HEB.test(v)&&/[^A-Za-z0-9\s]/.test(v)&&!/^[A-Za-z0-9 .,]+$/.test(v))v=visToLog(v);t.s=v}
-  const segs=[];let cur=null;for(const t of l.items){if(cur&&t.x-cur.x1<=Math.max(l.fh*1.1,6)){cur.items.push(t);cur.x1=Math.max(cur.x1,t.x+t.w)}else{cur={x0:t.x,x1:t.x+t.w,items:[t]};segs.push(cur)}}
+  for(const t of l.items){let v=t.str;if(t.sym){t.s=SYMCHK.test(v)?'☒':'☐';continue}if(t.dir==='rtl')v=v.replace(/[()[\]{}<>]/g,ch=>MIR[ch]);if(l.rtl&&!HEB.test(v)&&/[^A-Za-z0-9\s]/.test(v)&&!/^[A-Za-z0-9 .,]+$/.test(v))v=visToLog(v);t.s=v}
+  for(const t of l.items){if(!t.sym&&/^[xX✓✔]$/.test(t.str.trim())){const box=l.items.find(b=>b.sym&&Math.abs((b.x+b.w/2)-(t.x+t.w/2))<l.fh);if(box){box.s='☒';t.drop=true}}}
+  l.items=l.items.filter(t=>!t.drop);
+  const segs=[];let cur=null;for(const t of l.items){const last=cur&&cur.items.at(-1);const combGap=last&&/^\d$/.test(last.s.trim())&&/^\d$/.test(t.s.trim())?l.fh*2.2:0;if(cur&&!t.sym&&!last.sym&&t.x-cur.x1<=Math.max(l.fh*1.1,6,combGap)){cur.items.push(t);cur.x1=Math.max(cur.x1,t.x+t.w)}else{cur={x0:t.x,x1:t.x+t.w,items:[t]};segs.push(cur)}}
   segs.forEach(g=>g.text=joinItems(g.items,l.rtl));l.segs=segs;
   let txt=(l.rtl?segs.slice().reverse():segs).map(g=>g.text).filter(Boolean).join(' ');
   if(!l.rtl&&/^[.,:;!?]/.test(txt)&&/[A-Za-z0-9)]$/.test(txt))txt=txt.slice(1)+txt[0];
   l.text=txt;l.bold=l.items.every(t=>t.bold);l.serif=l.items.some(t=>t.serif)}
  return lines.filter(l=>l.text).sort((a,b)=>a.base-b.base)}
-function toCell(v){const num=String(v).replace(/,/g,'').trim();if(/^-?\d+(\.\d+)?$/.test(num)&&num.length<15)return Number(num);if(/^-?\d+(\.\d+)?%$/.test(num))return Number(num.slice(0,-1))/100;return v}
+function toCell(v){v=String(v).replace(/[\u202A-\u202E]/g,'');const num=v.replace(/,/g,'').trim();if(/^-?\d+(\.\d+)?$/.test(num)&&num.length<15)return Number(num);if(/^-?\d+(\.\d+)?%$/.test(num))return Number(num.slice(0,-1))/100;return v}
 function blocks(lines){const out=[];let k=0;
  while(k<lines.length){const l=lines[k];if(l.segs.length>=2){let j=k;while(j+1<lines.length&&lines[j+1].segs.length>=2&&lines[j+1].base-lines[j].base<lines[j].fh*2.6)j++;
    if(j>k){const tl=lines.slice(k,j+1);const rtl=tl.filter(x=>x.rtl).length>=tl.length/2;const bands=[];
@@ -839,7 +859,8 @@ function sampleColors(c,x,y,w,h){const W=c.canvas.width,H=c.canvas.height;x=Math
  const med=j=>ring.map(r=>r[j]).sort((a,b)=>a-b)[ring.length>>1]||255;const bg=[med(0),med(1),med(2)];
  const d=c.getImageData(x,y,w,h).data;const far=[];for(let k=0;k<d.length;k+=16){const dist=Math.abs(d[k]-bg[0])+Math.abs(d[k+1]-bg[1])+Math.abs(d[k+2]-bg[2]);far.push([dist,d[k],d[k+1],d[k+2]])}
  far.sort((a,b)=>b[0]-a[0]);const top=far.slice(0,Math.max(1,far.length/12|0));const fg=[0,1,2].map(j=>top.reduce((s,t)=>s+t[j+1],0)/top.length);
- const lum=bg[0]*.3+bg[1]*.59+bg[2]*.11,flum=fg[0]*.3+fg[1]*.59+fg[2]*.11;return {bg,fg:Math.abs(lum-flum)<60?(lum>128?[0,0,0]:[255,255,255]):fg}}
+ const dev=Math.max(...ring.map(r=>Math.abs(r[0]-bg[0])+Math.abs(r[1]-bg[1])+Math.abs(r[2]-bg[2])));
+ const lum=bg[0]*.3+bg[1]*.59+bg[2]*.11,flum=fg[0]*.3+fg[1]*.59+fg[2]*.11;return {bg,uniform:dev<40,fg:Math.abs(lum-flum)<60?(lum>128?[0,0,0]:[255,255,255]):fg}}
 async function deliver(blob,fn,label){
  if(DL){try{await DL.save({filename:fn,data:blob});toast(label+' נשמר');return}catch(e){if(e?.code==='declined')return toast('השמירה בוטלה');if(e?.code==='rate_limited')return toast('חלון שמירה כבר פתוח');if(e?.code==='host_unavailable')return toast('האפליקציה הזו לא יכולה לשמור קבצים. פתחו את הדף בדפדפן או במחשב.');console.warn(e)}}
  const file=new File([blob],fn,{type:blob.type});
@@ -848,8 +869,8 @@ async function deliver(blob,fn,label){
 const baseName=()=>(S.name||'מסמך').replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'מסמך';
 async function convert(kind){if(!S.pdf)return toast('אין מסמך פתוח');$$('.pop').forEach(p=>p.hidden=true);blurText();
  const names={docx:'קובץ ה-Word',pptx:'קובץ ה-PowerPoint',xlsx:'קובץ ה-Excel'};
- busy('טוען את רכיב ההמרה…');
- try{await loadFonts();const blob=kind==='docx'?await toDocx():kind==='pptx'?await toPptx():await toXlsx();busy(false);if(blob)await deliver(blob,`${baseName()}.${kind}`,names[kind])}
+ const mode=await askMode(kind);if(!mode)return;busy('טוען את רכיב ההמרה…');
+ try{await loadFonts();const blob=kind==='docx'?(mode==='layout'?await toDocxLayout():await toDocx()):kind==='pptx'?await toPptx():(mode==='layout'?await toXlsxLayout():await toXlsx());busy(false);if(blob)await deliver(blob,`${baseName()}.${kind}`,names[kind])}
  catch(e){console.error(e);busy(false);toast('ההמרה נכשלה: '+(e?.message||e),6000)}}
 async function toDocx(){const D=await lib('docx');const n=S.pages.length;const P0=S.pages[0];const children=[];let textFound=false;
  const all=[];for(let i=0;i<n;i++){busy(`ממיר לוורד: עמוד ${i+1} מתוך ${n}…`);all.push((await pageLines(i)).filter(l=>!coveredByMask(i,l)))}
@@ -875,16 +896,63 @@ async function toDocx(){const D=await lib('docx');const n=S.pages.length;const P
  if(!textFound)toast('לא נמצא טקסט במסמך (כנראה סרוק), ולכן העמודים עברו לוורד כתמונות.',6000);
  const doc=new D.Document({creator:'PDF Studio',sections:[{properties:{page:{size:{width:Math.round(P0.w*20),height:Math.round(P0.h*20)},margin:{top:720,bottom:720,left:720,right:720}}},children}]});
  return D.Packer.toBlob(doc)}
+const MC=document.createElement('canvas').getContext('2d');
+async function prepLayout(i,sc){const cv=await renderPage(i,sc,true);const c=cv.getContext('2d',{willReadFrequently:true});
+ const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));const boxes=[];
+ for(const l of lines)for(const g of (l.segs.length?l.segs:[{x0:l.x0,x1:l.x1,text:l.text,items:l.items}])){
+  if(!g.text||g.items&&g.items.every(t=>t.sym))continue;const gi=g.items||l.items;
+  const y=l.base-l.fh*.82,h=l.fh*1.04;const col=sampleColors(c,g.x0*sc,y*sc,(g.x1-g.x0)*sc,h*sc);const bold=gi.every(t=>t.bold),serif=gi.some(t=>t.serif);
+  const plain=g.text.replace(/[\u202A-\u202E]/g,'');const font='Arial';MC.font=`${bold?'700 ':''}100px Arial,'Liberation Sans',Helvetica,sans-serif`;
+  const need=MC.measureText(plain).width/100*l.fh,avail=Math.max(4,g.x1-g.x0);const size=need>avail*1.01?Math.max(l.fh*.7,l.fh*avail/need*.98):l.fh;
+  boxes.push({l,g,col,text:HEB.test(plain)?g.text:plain,rtl:HEB.test(plain),fh:l.fh,size,tw:need*size/l.fh,bold,serif,font})}
+ for(const b of boxes){const X0=Math.max(0,Math.floor(b.g.x0*sc-1)),Y0=Math.max(0,Math.floor((b.l.base-b.fh*1.02)*sc)),W=Math.min(cv.width-X0,Math.ceil((b.g.x1-b.g.x0)*sc+2)),Hh=Math.min(cv.height-Y0,Math.ceil(b.fh*1.36*sc));if(W<1||Hh<1)continue;
+  const bg=b.col.bg,fg=b.col.fg;const im=c.getImageData(X0,Y0,W,Hh),d=im.data;
+  const v0=fg[0]-bg[0],v1=fg[1]-bg[1],v2=fg[2]-bg[2],vv=v0*v0+v1*v1+v2*v2||1;const ink=new Uint8Array(W*Hh);
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;const p0=d[k]-bg[0],p1=d[k+1]-bg[1],p2=d[k+2]-bg[2];if(Math.abs(p0)+Math.abs(p1)+Math.abs(p2)<8)continue;
+   const t=(p0*v0+p1*v1+p2*v2)/vv;const r0=p0-t*v0,r1=p1-t*v1,r2=p2-t*v2;if(t>.03&&Math.sqrt(r0*r0+r1*r1+r2*r2)<45)ink[y*W+x]=1}
+  const keep=new Uint8Array(W*Hh);
+  for(let y=0;y<Hh;y++){let run=0,best=0;for(let x=0;x<W;x++){run=ink[y*W+x]?run+1:0;if(run>best)best=run}if(best>Math.max(18,W*.55))for(let yy=Math.max(0,y-1);yy<=Math.min(Hh-1,y+1);yy++)for(let x=0;x<W;x++)keep[yy*W+x]=1}
+  for(let x=0;x<W;x++){let run=0,best=0;for(let y=0;y<Hh;y++){run=ink[y*W+x]?run+1:0;if(run>best)best=run}if(best>Hh*.92)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)for(let y=0;y<Hh;y++)keep[y*W+xx]=1}
+  for(let q=0;q<W*Hh;q++)if(ink[q]&&!keep[q]){const k=q*4;d[k]=bg[0];d[k+1]=bg[1];d[k+2]=bg[2]}
+  c.putImageData(im,X0,Y0)}
+ return {cv,boxes}}
+async function askMode(kind){const T={docx:['המרה ל-Word','איך להמיר את המסמך?'],xlsx:['המרה ל-Excel','איך להמיר את המסמך?']}[kind];if(!T)return 'layout';
+ const opts=kind==='docx'?[['layout','שמירה על המראה המקורי','מומלץ לטפסים ולמסמכים מעוצבים. העיצוב נשמר, וכל טקסט נמצא בתיבה שאפשר לערוך.'],['flow','טקסט זורם','לעריכת תוכן ארוך: פסקאות, כותרות וטבלאות. העיצוב לא נשמר.']]:[['layout','פריסה כמו במקור','כל טקסט בתא במקום שבו הוא מופיע בעמוד, כך שהגיליון נראה כמו הטופס.'],['flow','טבלאות נתונים','לניתוח נתונים: טבלאות מזוהות לעמודות, ומספרים כמספרים.']];
+ return new Promise(res=>{const m=$('#cvM');$('#cvT').textContent=T[0];$('#cvQ').textContent=T[1];
+  $('#cvOpts').innerHTML=opts.map(([v,t,d],k)=>`<button class="cvo${k?'':' on'}" data-v="${v}"><b>${t}</b><small>${d}</small></button>`).join('');m.hidden=false;$('#cvOpts button').focus();
+  const done=v=>{m.hidden=true;$('#cvOpts').onclick=$('#cvNo').onclick=null;res(v)};$('#cvOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(b.dataset.v)};$('#cvNo').onclick=()=>done(null)})}
+async function toDocxLayout(){const D=await lib('docx');const n=S.pages.length;const sections=[];
+ for(let i=0;i<n;i++){busy(`ממיר לוורד: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const {cv,boxes}=await prepLayout(i,2.2);
+  const kids=[new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[new D.ImageRun({data:await cvBytes(cv,'image/jpeg',.94),transformation:{width:Math.round(P.w/72*96),height:Math.round(P.h/72*96)},
+   floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}})]})];
+  for(const b of boxes){const L=b.fh*1.15,wPt=Math.min(P.w,b.tw*1.08+5),xPt=b.rtl?Math.max(0,b.g.x1+2-wPt):Math.max(0,Math.min(b.g.x0-1,P.w-wPt)),yPt=Math.max(0,b.l.base-L*.8),font=b.font,sz=Math.max(6,Math.round(b.size*2));
+   kids.push(new D.Paragraph({frame:{type:'absolute',position:{x:Math.round(xPt*20),y:Math.round(yPt*20)},width:Math.round(wPt*20),height:Math.round(L*1.12*20),anchor:{horizontal:D.FrameAnchorType.PAGE,vertical:D.FrameAnchorType.PAGE},rule:'exact',wrap:'none'},
+    bidirectional:b.rtl,alignment:b.rtl?D.AlignmentType.RIGHT:D.AlignmentType.LEFT,spacing:{before:0,after:0,line:Math.round(L*20),lineRule:D.LineRuleType.EXACT},
+    children:[new D.TextRun({text:b.text,bold:b.bold,boldComplexScript:b.bold,size:sz,sizeComplexScript:sz,font:{ascii:font,hAnsi:font,cs:font},rightToLeft:b.rtl,color:hex(...b.col.fg)})]}))}
+  sections.push({properties:{page:{size:{width:Math.round(P.w*20),height:Math.round(P.h*20)},margin:{top:0,bottom:0,left:0,right:0,header:0,footer:0}}},children:kids})}
+ return D.Packer.toBlob(new D.Document({creator:'PDF Studio',sections}))}
+async function toXlsxLayout(){const X=await lib('xlsx');const wb=X.utils.book_new();const n=S.pages.length;let anyHeb=false,any=false;
+ for(let i=0;i<n;i++){busy(`ממיר ל-Excel: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));if(!lines.length)continue;any=true;
+  const rtl=lines.filter(l=>l.rtl).length>=lines.length/2;if(rtl)anyHeb=true;const segs=lines.flatMap(l=>l.segs.filter(g=>g.text).map(g=>({l,g})));
+  let edges=[0,P.w];segs.forEach(({g})=>{edges.push(g.x0,g.x1)});edges.sort((a,b)=>a-b);const E=[];for(const e of edges){if(!E.length||e-E.at(-1)>6)E.push(e)}
+  const colOf=x=>{let best=0,bd=Infinity;E.forEach((e,k)=>{const d=Math.abs(e-x);if(d<bd){bd=d;best=k}});return best};
+  const nc=E.length-1;const toCol=k=>rtl?nc-k:k;const aoa=lines.map(()=>[]);const merges=[];
+  lines.forEach((l,r)=>{for(const g of l.segs){if(!g.text)continue;let a=colOf(g.x0),b=colOf(g.x1);if(b<=a)b=a+1;let c0=toCol(rtl?b:a),c1=toCol(rtl?a:b)-1;if(c1<c0)c1=c0;
+   aoa[r][c0]=toCell(g.text);if(c1>c0)merges.push({s:{r,c:c0},e:{r,c:c1}})}});
+  const ws=X.utils.aoa_to_sheet(aoa.map(r=>Array.from({length:nc},(_,k)=>r[k]??null)));ws['!merges']=merges;
+  ws['!cols']=Array.from({length:nc},(_,k)=>{const j=rtl?nc-1-k:k;return {wch:Math.max(1,(E[j+1]-E[j])/5.2)}});
+  ws['!rows']=lines.map((l,r)=>({hpt:Math.max(12,Math.min(60,(r+1<lines.length?lines[r+1].base-l.base:l.fh*1.6)))}));
+  X.utils.book_append_sheet(wb,ws,`עמוד ${i+1}`)}
+ if(!any){toast('לא נמצא טקסט במסמך (כנראה סרוק), ולכן אין מה להעביר ל-Excel.',6000);return null}
+ if(anyHeb)wb.Workbook={Views:[{RTL:true}]};
+ return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function toPptx(){const PG=await lib('pptx');const p=new PG();const n=S.pages.length;const P0=S.pages[0];const W=P0.w/72,H0=P0.h/72;
  p.defineLayout({name:'PDF',width:W,height:H0});p.layout='PDF';p.title=baseName();
- for(let i=0;i<n;i++){busy(`ממיר ל-PowerPoint: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const sc=2;const cv=await renderPage(i,sc,true);const c=cv.getContext('2d',{willReadFrequently:true});
-  const k=Math.min(W/(P.w/72),H0/(P.h/72)),ox=(W-P.w/72*k)/2,oy=(H0-P.h/72*k)/2;const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));
-  const boxes=lines.flatMap(l=>(l.segs.length>1?l.segs:[{x0:l.x0,x1:l.x1,text:l.text}]).filter(g=>g.text).map(g=>{const y=l.base-l.fh*.95,h=l.fh*1.25;const col=sampleColors(c,g.x0*sc,y*sc,(g.x1-g.x0)*sc,h*sc);return {l,g,y,h,col}}));
-  for(const b of boxes){c.fillStyle=`rgb(${b.col.bg.join(',')})`;c.fillRect(b.g.x0*sc-2,b.y*sc-1,(b.g.x1-b.g.x0)*sc+4,b.h*sc+2)}
-  const slide=p.addSlide();const img=cv.toDataURL('image/jpeg',.86).replace(/^data:/,'');
+ for(let i=0;i<n;i++){busy(`ממיר ל-PowerPoint: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const {cv,boxes}=await prepLayout(i,2.2);
+  const k=Math.min(W/(P.w/72),H0/(P.h/72)),ox=(W-P.w/72*k)/2,oy=(H0-P.h/72*k)/2;const slide=p.addSlide();const img=cv.toDataURL('image/jpeg',.94).replace(/^data:/,'');
   if(Math.abs(P.w/P.h-P0.w/P0.h)<.01)slide.background={data:img};else slide.addImage({data:img,x:ox,y:oy,w:P.w/72*k,h:P.h/72*k});
-  for(const b of boxes){const l=b.l,g=b.g;const wBox=(g.x1-g.x0)/72*k*1.15+.08;const xr=ox+g.x1/72*k,xl=ox+g.x0/72*k;
-   slide.addText(g.text,{x:l.rtl?Math.max(0,xr-wBox):xl,y:oy+b.y/72*k,w:wBox,h:b.h/72*k,fontSize:Math.max(4,l.fh*k*.98),fontFace:l.serif?'David':'Arial',color:hex(...b.col.fg),bold:l.bold,align:l.rtl?'right':'left',rtlMode:l.rtl,margin:0,valign:'top',wrap:false,fit:'none'})}}
+  for(const b of boxes){const g=b.g,L=b.fh*1.2;const wBox=((g.x1-g.x0)*1.06+8)/72*k;const xr=ox+(g.x1+3)/72*k,xl=ox+(g.x0-1)/72*k;
+   slide.addText(b.text.replace(/[\u202A-\u202E]/g,''),{x:b.rtl?Math.max(0,xr-wBox):xl,y:oy+(b.l.base-L*.82)/72*k,w:wBox,h:L/72*k,fontSize:Math.max(4,Math.round(b.size*k*2)/2),fontFace:b.font,color:hex(...b.col.fg),bold:b.bold,align:b.rtl?'right':'left',rtlMode:b.rtl,margin:0,valign:'top',wrap:false,fit:'none',lineSpacing:Math.max(4,L*k)})}}
  return p.write({outputType:'blob'})}
 async function toXlsx(){const X=await lib('xlsx');const wb=X.utils.book_new();const n=S.pages.length;let anyHeb=false,any=false;
  for(let i=0;i<n;i++){busy(`ממיר ל-Excel: עמוד ${i+1} מתוך ${n}…`);const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));if(!lines.length)continue;any=true;
@@ -898,6 +966,7 @@ async function toXlsx(){const X=await lib('xlsx');const wb=X.utils.book_new();co
  if(anyHeb)wb.Workbook={Views:[{RTL:true}]};
  return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
+window.__ps={pageLines:i=>pageLines(i),blocks:l=>blocks(l),S};
 /* ---------- menu, install, rename, close ---------- */
 function openPop(sel,anchor){const p=$(sel);$$('.pop').forEach(x=>{if(x!==p)x.hidden=true});if(!p.hidden){p.hidden=true;return}p.hidden=false;const r=anchor.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;
  let top=r.bottom+6;if(top+ph>innerHeight-8)top=Math.max(8,r.top-ph-6);p.style.top=top+'px';p.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.right-pw))+'px'}
