@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PDF סטודיו</title>
-<meta name="claude:search" content="עורך PDF בעברית לטלפון ולמחשב, בדומה לאדובי רידר ואקרובט. פותחים קובץ PDF, מוסיפים ועורכים טקסט, מציירים, מדגישים, ממלאים טפסים, חותמים ומוסיפים חותמות ותמונות. כולל מחיקה, סיבוב, סידור ומיזוג של עמודים, חיפוש, ביטול פעולות, שמירה אוטומטית של העבודה והורדה לקובץ PDF. בטלפון הכלים בתחתית המסך ובמחשב בסרגל עליון.">
+<meta name="claude:search" content="עורך PDF בעברית לטלפון ולמחשב, בדומה לאדובי רידר ואקרובט. פותחים קובץ PDF, מוסיפים ועורכים טקסט, מציירים, מדגישים, ממלאים טפסים, חותמים ומוסיפים חותמות ותמונות. כולל מחיקה, סיבוב, סידור ומיזוג של עמודים, המרה ל-Word, PowerPoint ו-Excel, חיפוש, ביטול פעולות, שמירה אוטומטית של העבודה והורדה לקובץ PDF. בטלפון הכלים בתחתית המסך ובמחשב בסרגל עליון.">
 <meta name="theme-color" content="#1f45c9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -207,7 +207,7 @@ textarea.ff{resize:none;line-height:1.2}
   <div id="welcome">
    <div class="wl">
     <h1>עריכת PDF, ישר מהטלפון או מהמחשב</h1>
-    <p class="lead">חותמים, ממלאים טפסים, מתקנים טקסט ומסדרים עמודים, ומורידים קובץ PDF מוכן.</p>
+    <p class="lead">חותמים, ממלאים טפסים, מתקנים טקסט ומסדרים עמודים, ומורידים PDF מוכן. אפשר גם להמיר PDF ל-Word, ל-PowerPoint ול-Excel.</p>
     <div class="resume" id="resume" hidden><svg class="i" viewBox="0 0 24 24" style="color:var(--ac);width:28px;height:28px"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 14h6 M9 17h4"/></svg><div class="rt"><b>להמשיך מאיפה שעצרת</b><small id="resumeT"></small></div><button class="b" id="resumeNo">התעלמות</button><button class="b pri" id="resumeGo">המשך עבודה</button></div>
     <div class="drop"><span class="big"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M12 11v6 M9 14l3-3 3 3"/></svg></span><strong>פתחו קובץ PDF</strong><p class="desk-only">גררו קובץ לכאן, או בחרו אותו. אפשר גם לפתוח תמונה ולהפוך אותה ל-PDF.</p><button class="b pri" id="bOpen2">בחירת קובץ</button><button class="b" id="bInstall2" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg>התקנה כאפליקציה</button></div>
     <div class="feats">
@@ -337,7 +337,7 @@ kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--ch2);border:1px so
   <li>בכלי "בחירה" גוררים פריטים כדי להזיז אותם, ומשנים גודל בעזרת הידית בפינה. לחיצה כפולה על טקסט פותחת אותו לעריכה.</li>
   <li>"עריכת טקסט" מחליפה שורה קיימת: המקור מכוסה בלבן והטקסט החדש מונח במקומו.</li>
   <li>בטלפון: צביטה בשתי אצבעות מגדילה ומקטינה. העמודים נמצאים בתפריט.</li>
-  <li>העבודה נשמרת אוטומטית במכשיר. כדי לקבל קובץ, לוחצים "שמירה".</li></ul>
+  <li>העבודה נשמרת אוטומטית במכשיר. כדי לקבל קובץ, לוחצים "שמירה".</li><li>המרה ל-Word, PowerPoint או Excel נמצאת בחץ שליד "שמירה" (ובטלפון בתפריט). ההמרה עובדת על הטקסט שבמסמך; מסמך סרוק עובר לוורד כתמונה.</li></ul>
   <h3>קיצורי מקלדת</h3>
   <table><tr><td>ביטול / ביצוע חוזר</td><td><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Y</kbd></td></tr><tr><td>שמירה / פתיחה</td><td><kbd>Ctrl</kbd> <kbd>S</kbd> / <kbd>Ctrl</kbd> <kbd>O</kbd></td></tr><tr><td>חיפוש</td><td><kbd>Ctrl</kbd> <kbd>F</kbd></td></tr><tr><td>שכפול פריט / מחיקה</td><td><kbd>Ctrl</kbd> <kbd>D</kbd> / <kbd>Delete</kbd></td></tr><tr><td>הזזת פריט</td><td><kbd>חיצים</kbd> (+<kbd>Shift</kbd>)</td></tr><tr><td>בחירה, טקסט, עריכה, עט, מרקר, מלבן</td><td><kbd>V</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>P</kbd> <kbd>H</kbd> <kbd>R</kbd></td></tr><tr><td>זום</td><td><kbd>Ctrl</kbd> + גלגלת / <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd></td></tr></table>
   <h3>חשוב לדעת</h3>
@@ -352,6 +352,10 @@ kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--ch2);border:1px so
 <div class="pop" id="savePop" hidden>
  <button class="it" data-save="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg><span>שמירה כ-PDF<small>טקסט המקור נשאר ניתן לחיפוש</small></span></button>
  <button class="it" data-save="flat"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg><span>שמירה משוטחת<small>כל עמוד הופך לתמונה; מוחק לחלוטין טקסט מושחר</small></span></button>
+ <hr>
+ <button class="it" data-conv="docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg><span>המרה ל-Word<small>טקסט ופסקאות שאפשר לערוך</small></span></button>
+ <button class="it" data-conv="pptx"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8 M12 17v4 M9 9h4a2 2 0 0 1 0 4H9V8"/></svg><span>המרה ל-PowerPoint<small>שקף לכל עמוד, טקסט שאפשר לערוך</small></span></button>
+ <button class="it" data-conv="xlsx"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg><span>המרה ל-Excel<small>טבלאות מכל עמוד לגיליון נפרד</small></span></button>
 </div>
 <div class="pop" id="morePop" hidden>
  <button class="it" data-m="open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>פתיחת קובץ</button>
@@ -359,6 +363,9 @@ kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--ch2);border:1px so
  <button class="it needdoc mobflex" data-m="pages"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v7H4z M14 4h6v7h-6z M4 15h6v5H4z M14 15h6v5h-6z"/></svg>עמודים: מחיקה, סיבוב וסידור</button>
  <button class="it needdoc mobflex" data-m="search"><svg class="i" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 .01 0M15 15l5 5"/></svg>חיפוש במסמך</button>
  <button class="it needdoc mobflex" data-m="flat"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg>שמירה משוטחת</button>
+ <button class="it needdoc" data-m="conv-docx"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></svg>המרה ל-Word</button>
+ <button class="it needdoc" data-m="conv-pptx"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8 M12 17v4 M9 9h4a2 2 0 0 1 0 4H9V8"/></svg>המרה ל-PowerPoint</button>
+ <button class="it needdoc" data-m="conv-xlsx"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg>המרה ל-Excel</button>
  <button class="it needdoc" data-m="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>סגירת המסמך</button>
  <hr>
  <button class="it" data-m="install" id="bInstall" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg><span>התקנה כאפליקציה<small>חלון ואייקון משלה</small></span></button>
@@ -558,7 +565,7 @@ async function render(i){const P=S.pages[i];if(!P)return;const key=S.zoom;if(P.r
 async function getText(i){if(S.text[i])return S.text[i];const P=S.pages[i];if(!P)return [];let tc;try{tc=await P.page.getTextContent()}catch(e){return S.text[i]=[]}
  return S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const m=pdfjs.Util.transform(P.vp.transform,it.transform);const fh=Math.hypot(m[2],m[3]);
   if(Math.abs(m[1])>fh*.05||m[0]<=0)return null;const st=tc.styles[it.fontName]||{};
-  return {str:it.str,x:m[4],base:m[5],fh,w:it.width,y:m[5]-fh*.9,h:fh*1.15,serif:/serif/i.test(st.fontFamily||'')&&!/sans/i.test(st.fontFamily||''),bold:/bold|black|heavy/i.test(it.fontName+' '+(st.fontFamily||''))}}).filter(Boolean)}
+  return {str:it.str,dir:it.dir,x:m[4],base:m[5],fh,w:it.width,y:m[5]-fh*.9,h:fh*1.15,serif:/serif/i.test(st.fontFamily||'')&&!/sans/i.test(st.fontFamily||''),bold:/bold|black|heavy/i.test(it.fontName+' '+(st.fontFamily||''))}}).filter(Boolean)}
 function buildTL(i){const P=S.pages[i];if(P.tlP)return P.tlP;return P.tlP=getText(i).then(items=>{P.tlEl.replaceChildren(...items.map((t,k)=>{const s=document.createElement('span');s.dataset.k=k;s.textContent=t.str;
   s.style.cssText=`left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;font-size:${t.fh}px`;return s}));markHits(i)})}
 
@@ -786,7 +793,110 @@ async function save(mode){$$('.pop').forEach(p=>p.hidden=true);if(!S.pdf)return 
  try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);setDirty(false);persistSoon();toast(window.top!==window?'אם ההורדה לא התחילה, פתחו את הדף בחלון דפדפן מלא ונסו שוב.':'הקובץ הורד'+note,5000)}catch(e){toast('הדפדפן חסם את ההורדה')}}
 $('#bSave').onclick=()=>save('pdf');
 $('#bSaveMore').onclick=e=>openPop('#savePop',e.currentTarget);
-$('#savePop').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)save(b.dataset.save)});
+$('#savePop').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)save(b.dataset.save);const c=e.target.closest('[data-conv]');if(c){$('#savePop').hidden=true;convert(c.dataset.conv)}});
+
+
+/* ---------- convert to Office ---------- */
+const LIBS={docx:{g:'docx',src:['vendor/docx.umd.js','https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js']},pptx:{g:'PptxGenJS',src:['vendor/pptxgen.bundle.js','https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js']},xlsx:{g:'XLSX',src:['vendor/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']}};
+async function lib(n){const L=LIBS[n];if(window[L.g])return window[L.g];
+ for(const src of L.src){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.append(sc)});if(window[L.g])return window[L.g]}catch(e){}}
+ throw new Error('רכיב ההמרה לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.')}
+const MIR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<'};
+const HEB=/[\u0590-\u05FF\u0600-\u06FF]/,LTRCH=/[A-Za-z0-9\u00C0-\u024F](?:[A-Za-z0-9\u00C0-\u024F .,:%\/+@&_#'\u2019-]*[A-Za-z0-9\u00C0-\u024F%])?/g;
+function visToLog(v){const parts=[];let last=0;v.replace(LTRCH,(m,off)=>{if(off>last)parts.push([v.slice(last,off),0]);parts.push([m,1]);last=off+m.length;return m});if(last<v.length)parts.push([v.slice(last),0]);
+ return parts.reverse().map(([t,l])=>l?t:[...t].reverse().map(ch=>MIR[ch]||ch).join('')).join('')}
+function joinItems(arr,rtl){const ord=rtl?arr.slice().reverse():arr;let txt='';ord.forEach((t,k)=>{if(k){const prev=ord[k-1];const gap=rtl?prev.x-(t.x+t.w):t.x-(prev.x+prev.w);if(gap>t.fh*.18&&!/\s$/.test(txt)&&!/^\s/.test(t.s))txt+=' '}txt+=t.s});return txt.replace(/\s+/g,' ').trim()}
+async function pageLines(i){const items=(await getText(i)).slice().sort((a,b)=>a.base-b.base);const lines=[];
+ for(const it of items){const ln=lines.find(l=>Math.abs(l.base-it.base)<Math.max(l.fh,it.fh)*.45);if(ln){ln.items.push(it);ln.fh=Math.max(ln.fh,it.fh)}else lines.push({base:it.base,fh:it.fh,items:[it]})}
+ for(const l of lines){l.items.sort((a,b)=>a.x-b.x);l.x0=Math.min(...l.items.map(t=>t.x));l.x1=Math.max(...l.items.map(t=>t.x+t.w));
+  l.rtl=HEB.test(l.items.map(t=>t.str).join(''));
+  for(const t of l.items){let v=t.str;if(t.dir==='rtl')v=v.replace(/[()[\]{}<>]/g,ch=>MIR[ch]);if(l.rtl&&!HEB.test(v)&&/[^A-Za-z0-9\s]/.test(v)&&!/^[A-Za-z0-9 .,]+$/.test(v))v=visToLog(v);t.s=v}
+  const segs=[];let cur=null;for(const t of l.items){if(cur&&t.x-cur.x1<=Math.max(l.fh*1.1,6)){cur.items.push(t);cur.x1=Math.max(cur.x1,t.x+t.w)}else{cur={x0:t.x,x1:t.x+t.w,items:[t]};segs.push(cur)}}
+  segs.forEach(g=>g.text=joinItems(g.items,l.rtl));l.segs=segs;
+  let txt=(l.rtl?segs.slice().reverse():segs).map(g=>g.text).filter(Boolean).join(' ');
+  if(!l.rtl&&/^[.,:;!?]/.test(txt)&&/[A-Za-z0-9)]$/.test(txt))txt=txt.slice(1)+txt[0];
+  l.text=txt;l.bold=l.items.every(t=>t.bold);l.serif=l.items.some(t=>t.serif)}
+ return lines.filter(l=>l.text).sort((a,b)=>a.base-b.base)}
+function toCell(v){const num=String(v).replace(/,/g,'').trim();if(/^-?\d+(\.\d+)?$/.test(num)&&num.length<15)return Number(num);if(/^-?\d+(\.\d+)?%$/.test(num))return Number(num.slice(0,-1))/100;return v}
+function blocks(lines){const out=[];let k=0;
+ while(k<lines.length){const l=lines[k];if(l.segs.length>=2){let j=k;while(j+1<lines.length&&lines[j+1].segs.length>=2&&lines[j+1].base-lines[j].base<lines[j].fh*2.6)j++;
+   if(j>k){const tl=lines.slice(k,j+1);const rtl=tl.filter(x=>x.rtl).length>=tl.length/2;const bands=[];
+    for(const v of tl.flatMap(x=>x.segs).map(g=>[g.x0,g.x1]).sort((a,b)=>a[0]-b[0])){const b=bands.at(-1);if(b&&v[0]<=b[1]+4)b[1]=Math.max(b[1],v[1]);else bands.push([v[0],v[1]])}
+    if(rtl)bands.reverse();
+    const rows=tl.map(x=>{const cells=Array(bands.length).fill('');for(const g of x.segs){const cx=(g.x0+g.x1)/2;let best=0,bd=Infinity;bands.forEach((b,bi)=>{const d=cx<b[0]?b[0]-cx:cx>b[1]?cx-b[1]:0;if(d<bd){bd=d;best=bi}});cells[best]=cells[best]?cells[best]+' '+g.text:g.text}return cells});
+    out.push({type:'table',rtl,rows,fh:Math.max(...tl.map(x=>x.fh)),lines:tl});k=j+1;continue}}
+  out.push({type:'p',line:l});k++}
+ return out}
+function coveredByMask(i,l){const cx=(l.x0+l.x1)/2,cy=l.base-l.fh*.4;return (S.ann[i]||[]).some(a=>(a.type==='white'||a.type==='redact')&&cx>=a.x&&cx<=a.x+a.w&&cy>=a.y&&cy<=a.y+a.h)}
+async function renderPage(i,sc,withAnn){const P=S.pages[i];const vp=P.page.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const c=cv.getContext('2d');
+ c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);await P.page.render({canvasContext:c,viewport:vp,annotationMode:pdfjs.AnnotationMode.ENABLE_FORMS}).promise;
+ if(withAnn){const list=[...(S.widgets[i]||[]).map(w=>valueAnno(w,S.form[w.name])).filter(Boolean),...S.ann[i]];for(const a of list){const t=document.createElement('canvas');paint(t,a,sc);c.drawImage(t,a.x*sc,a.y*sc,a.w*sc,a.h*sc)}}
+ return cv}
+const hex=(r,g,b)=>[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function sampleColors(c,x,y,w,h){const W=c.canvas.width,H=c.canvas.height;x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.max(1,Math.min(W-x,Math.ceil(w)));h=Math.max(1,Math.min(H-y,Math.ceil(h)));
+ const ring=[];const px=(X,Y)=>{if(X<0||Y<0||X>=W||Y>=H)return;const d=c.getImageData(X,Y,1,1).data;ring.push([d[0],d[1],d[2]])};
+ for(let k=0;k<=12;k++){px(x+w*k/12,y-2);px(x+w*k/12,y+h+2)}for(let k=0;k<=4;k++){px(x-2,y+h*k/4);px(x+w+2,y+h*k/4)}
+ const med=j=>ring.map(r=>r[j]).sort((a,b)=>a-b)[ring.length>>1]||255;const bg=[med(0),med(1),med(2)];
+ const d=c.getImageData(x,y,w,h).data;const far=[];for(let k=0;k<d.length;k+=16){const dist=Math.abs(d[k]-bg[0])+Math.abs(d[k+1]-bg[1])+Math.abs(d[k+2]-bg[2]);far.push([dist,d[k],d[k+1],d[k+2]])}
+ far.sort((a,b)=>b[0]-a[0]);const top=far.slice(0,Math.max(1,far.length/12|0));const fg=[0,1,2].map(j=>top.reduce((s,t)=>s+t[j+1],0)/top.length);
+ const lum=bg[0]*.3+bg[1]*.59+bg[2]*.11,flum=fg[0]*.3+fg[1]*.59+fg[2]*.11;return {bg,fg:Math.abs(lum-flum)<60?(lum>128?[0,0,0]:[255,255,255]):fg}}
+async function deliver(blob,fn,label){
+ if(DL){try{await DL.save({filename:fn,data:blob});toast(label+' נשמר');return}catch(e){if(e?.code==='declined')return toast('השמירה בוטלה');if(e?.code==='rate_limited')return toast('חלון שמירה כבר פתוח');if(e?.code==='host_unavailable')return toast('האפליקציה הזו לא יכולה לשמור קבצים. פתחו את הדף בדפדפן או במחשב.');console.warn(e)}}
+ const file=new File([blob],fn,{type:blob.type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:fn});return}catch(e){if(e?.name==='AbortError')return}}
+ try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast(window.top!==window?'אם ההורדה לא התחילה, פתחו את הדף בחלון דפדפן מלא ונסו שוב.':label+' הורד',5000)}catch(e){toast('הדפדפן חסם את ההורדה')}}
+const baseName=()=>(S.name||'מסמך').replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'מסמך';
+async function convert(kind){if(!S.pdf)return toast('אין מסמך פתוח');$$('.pop').forEach(p=>p.hidden=true);blurText();
+ const names={docx:'קובץ ה-Word',pptx:'קובץ ה-PowerPoint',xlsx:'קובץ ה-Excel'};
+ busy('טוען את רכיב ההמרה…');
+ try{await loadFonts();const blob=kind==='docx'?await toDocx():kind==='pptx'?await toPptx():await toXlsx();busy(false);if(blob)await deliver(blob,`${baseName()}.${kind}`,names[kind])}
+ catch(e){console.error(e);busy(false);toast('ההמרה נכשלה: '+(e?.message||e),6000)}}
+async function toDocx(){const D=await lib('docx');const n=S.pages.length;const P0=S.pages[0];const children=[];let textFound=false;
+ const all=[];for(let i=0;i<n;i++){busy(`ממיר לוורד: עמוד ${i+1} מתוך ${n}…`);all.push((await pageLines(i)).filter(l=>!coveredByMask(i,l)))}
+ const sizes=all.flat().map(l=>l.fh).sort((a,b)=>a-b);const med=sizes[sizes.length>>1]||11;
+ const run=(text,o)=>new D.TextRun({text:String(text),bold:o.bold,boldComplexScript:o.bold,size:o.sz,sizeComplexScript:o.sz,font:{ascii:o.font,hAnsi:o.font,cs:o.font},rightToLeft:o.rtl,color:'000000'});
+ for(let i=0;i<n;i++){const P=S.pages[i],lines=all[i];let first=true;
+  const push=el=>{children.push(el);first=false};const brk=()=>first&&i>0;
+  if(!lines.length){const cv=await renderPage(i,1.6,true);const maxW=(P0.w-72)/72*96,k=Math.min(1,maxW/(P.w/72*96));
+   push(new D.Paragraph({pageBreakBefore:i>0,children:[new D.ImageRun({data:await cvBytes(cv),transformation:{width:Math.round(P.w/72*96*k),height:Math.round(P.h/72*96*k)}})]}));continue}
+  textFound=true;let cur=null;const flush=()=>{if(!cur)return;const g=cur;cur=null;
+   const txt=g.lines.map(l=>l.text).reduce((s,t)=>s.endsWith('-')&&!/\d-$/.test(s)?s.slice(0,-1)+t:(s?s+' '+t:t),'');
+   const l0=g.lines[0];const mid=(l0.x0+l0.x1)/2;const centered=g.lines.length<=2&&Math.abs(mid-P.w/2)<P.w*.06&&(l0.x1-l0.x0)<P.w*.7;
+   push(new D.Paragraph({pageBreakBefore:brk(),bidirectional:g.rtl,heading:g.head?(g.fh>=med*1.7?D.HeadingLevel.HEADING_1:D.HeadingLevel.HEADING_2):undefined,
+    alignment:centered?D.AlignmentType.CENTER:(g.rtl?D.AlignmentType.RIGHT:D.AlignmentType.LEFT),spacing:{after:Math.round(g.fh*8)},
+    children:[run(txt,{bold:g.head||l0.bold,sz:Math.round(g.fh*2),font:l0.serif?'David':'Arial',rtl:g.rtl})]}))};
+  for(const b of blocks(lines)){
+   if(b.type==='table'){flush();if(brk())push(new D.Paragraph({pageBreakBefore:true,children:[]}));const sz=Math.round(b.fh*2);
+    push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},visuallyRightToLeft:b.rtl,rows:b.rows.map((r,ri)=>new D.TableRow({tableHeader:ri===0,children:r.map(c=>new D.TableCell({children:[new D.Paragraph({bidirectional:b.rtl,alignment:b.rtl?D.AlignmentType.RIGHT:D.AlignmentType.LEFT,children:[run(c,{bold:ri===0,sz,font:'Arial',rtl:b.rtl})]})]}))}))}));
+    push(new D.Paragraph({children:[]}));continue}
+   const l=b.line;const head=l.fh>=med*1.35;const prev=cur&&cur.lines.at(-1);
+   if(!cur||head||cur.head||Math.abs(l.fh-prev.fh)>1||l.rtl!==cur.rtl||(l.base-prev.base)>prev.fh*1.75){flush();cur={lines:[l],rtl:l.rtl,head,fh:l.fh}}else cur.lines.push(l)}
+  flush()}
+ if(!textFound)toast('לא נמצא טקסט במסמך (כנראה סרוק), ולכן העמודים עברו לוורד כתמונות.',6000);
+ const doc=new D.Document({creator:'PDF Studio',sections:[{properties:{page:{size:{width:Math.round(P0.w*20),height:Math.round(P0.h*20)},margin:{top:720,bottom:720,left:720,right:720}}},children}]});
+ return D.Packer.toBlob(doc)}
+async function toPptx(){const PG=await lib('pptx');const p=new PG();const n=S.pages.length;const P0=S.pages[0];const W=P0.w/72,H0=P0.h/72;
+ p.defineLayout({name:'PDF',width:W,height:H0});p.layout='PDF';p.title=baseName();
+ for(let i=0;i<n;i++){busy(`ממיר ל-PowerPoint: עמוד ${i+1} מתוך ${n}…`);const P=S.pages[i];const sc=2;const cv=await renderPage(i,sc,true);const c=cv.getContext('2d',{willReadFrequently:true});
+  const k=Math.min(W/(P.w/72),H0/(P.h/72)),ox=(W-P.w/72*k)/2,oy=(H0-P.h/72*k)/2;const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));
+  const boxes=lines.flatMap(l=>(l.segs.length>1?l.segs:[{x0:l.x0,x1:l.x1,text:l.text}]).filter(g=>g.text).map(g=>{const y=l.base-l.fh*.95,h=l.fh*1.25;const col=sampleColors(c,g.x0*sc,y*sc,(g.x1-g.x0)*sc,h*sc);return {l,g,y,h,col}}));
+  for(const b of boxes){c.fillStyle=`rgb(${b.col.bg.join(',')})`;c.fillRect(b.g.x0*sc-2,b.y*sc-1,(b.g.x1-b.g.x0)*sc+4,b.h*sc+2)}
+  const slide=p.addSlide();const img=cv.toDataURL('image/jpeg',.86).replace(/^data:/,'');
+  if(Math.abs(P.w/P.h-P0.w/P0.h)<.01)slide.background={data:img};else slide.addImage({data:img,x:ox,y:oy,w:P.w/72*k,h:P.h/72*k});
+  for(const b of boxes){const l=b.l,g=b.g;const wBox=(g.x1-g.x0)/72*k*1.15+.08;const xr=ox+g.x1/72*k,xl=ox+g.x0/72*k;
+   slide.addText(g.text,{x:l.rtl?Math.max(0,xr-wBox):xl,y:oy+b.y/72*k,w:wBox,h:b.h/72*k,fontSize:Math.max(4,l.fh*k*.98),fontFace:l.serif?'David':'Arial',color:hex(...b.col.fg),bold:l.bold,align:l.rtl?'right':'left',rtlMode:l.rtl,margin:0,valign:'top',wrap:false,fit:'none'})}}
+ return p.write({outputType:'blob'})}
+async function toXlsx(){const X=await lib('xlsx');const wb=X.utils.book_new();const n=S.pages.length;let anyHeb=false,any=false;
+ for(let i=0;i<n;i++){busy(`ממיר ל-Excel: עמוד ${i+1} מתוך ${n}…`);const lines=(await pageLines(i)).filter(l=>!coveredByMask(i,l));if(!lines.length)continue;any=true;
+  if(lines.some(l=>l.rtl))anyHeb=true;const aoa=[];
+  for(const b of blocks(lines)){if(b.type==='table'){if(aoa.length&&aoa.at(-1).length)aoa.push([]);b.rows.forEach(r=>aoa.push(r.map(v=>{const c=toCell(v);if(typeof c!=='number')return c;return /%/.test(v)?{v:c,z:'0%'}:/,/.test(v)?{v:c,z:'#,##0'}:c})));aoa.push([])}else aoa.push([b.line.text])}
+  while(aoa.length&&!aoa.at(-1).length)aoa.pop();
+  const ws=X.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>v&&typeof v==='object'?v.v:v)));aoa.forEach((r,ri)=>r.forEach((v,ci)=>{if(v&&typeof v==='object'){const a=X.utils.encode_cell({r:ri,c:ci});if(ws[a])ws[a].z=v.z}}));const cols=Math.max(...aoa.map(r=>r.length));
+  ws['!cols']=Array.from({length:cols},(_,j)=>({wch:Math.min(60,Math.max(8,...aoa.filter(r=>r.length>1).map(r=>{const v=r[j];return String(v&&typeof v==='object'?v.v:(v??'')).length+3})))}));
+  X.utils.book_append_sheet(wb,ws,`עמוד ${i+1}`)}
+ if(!any){toast('לא נמצא טקסט במסמך (כנראה סרוק), ולכן אין מה להעביר ל-Excel.',6000);return null}
+ if(anyHeb)wb.Workbook={Views:[{RTL:true}]};
+ return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
 /* ---------- menu, install, rename, close ---------- */
 function openPop(sel,anchor){const p=$(sel);$$('.pop').forEach(x=>{if(x!==p)x.hidden=true});if(!p.hidden){p.hidden=true;return}p.hidden=false;const r=anchor.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;
@@ -796,7 +906,7 @@ $('#bMore').onclick=e=>openPop('#morePop',e.currentTarget);
 $('#morePop').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#morePop').hidden=true;const m=b.dataset.m;
  if(m==='open')pickOpen();else if(m==='add')$('#fAdd').click();else if(m==='pages')toggleSide();else if(m==='flat')save('flat');
  else if(m==='search'){$('#searchBox').classList.add('open');$('#q').focus()}
- else if(m==='close')closeDoc();else if(m==='install')install();else if(m==='help')$('#helpM').hidden=false});
+ else if(m==='close')closeDoc();else if(m.startsWith('conv-'))convert(m.slice(5));else if(m==='install')install();else if(m==='help')$('#helpM').hidden=false});
 async function closeDoc(){if(S.dirty&&!(await confirmBox('לסגור את המסמך?','השינויים עדיין לא הורדו כקובץ. אחרי הסגירה לא תהיה דרך לשחזר אותם.','סגירה בלי לשמור')))return;
  S.pdf?.destroy();S.pdf=null;S.pages=[];S.ann=[];S.bytes=null;S.sel=null;pagesEl.replaceChildren();$('#thumbs').replaceChildren();setDirty(false);H.st=[];H.i=-1;
  await KV.del('session');app.classList.add('nodoc');$('#welcome').hidden=false;$('#resume').hidden=true;setTool('select')}
