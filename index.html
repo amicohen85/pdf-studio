@@ -951,7 +951,7 @@ async function toDocxStruct(){const D=await lib('docx');const n=S.pages.length;c
    for(let k=0;k<rows.length;k++){let r=rows[k];const els=r.els.sort((a,b)=>b.x1-a.x1);const fh=r.fh;
     const one=els.length===1&&els[0].kind==='t'?els[0]:null;let prose=null;
     if(one&&right-one.x1<6&&(one.x1-one.x0)>width*.7){prose=[one];while(k+1<rows.length){const nx=rows[k+1];const o=nx.els.length===1&&nx.els[0].kind==='t'?nx.els[0]:null;if(o&&right-o.x1<6&&Math.abs(o.size-one.size)<.6&&nx.base-rows[k].base<fh*1.8&&(prose.at(-1).x1-prose.at(-1).x0)>width*.7&&!/^[\u202A\s]*(\(?\d+[).]|[א-ת][.)]\s|[•\-–]\s)/.test(o.text)){prose.push(o);k++}else break}}
-    const top=r.base-fh*.92;const before=Math.max(0,Math.round((top-prevBottom)*20));const lastBase=prose?prose.at(-1).base:r.base;prevBottom=lastBase+fh*.28;
+    const top=r.base-fh*.92;const gapPt=Math.max(0,top-prevBottom);if(!opts.cell){GAPS.sum+=gapPt;GAPS.list.push([top,gapPt])}const before=Math.round(gapPt*(opts.cell?1:K)*20);const lastBase=prose?prose.at(-1).base:r.base;prevBottom=lastBase+fh*.28;
     const lineH=prose&&prose.length>1?(lastBase-r.base)/(prose.length-1):fh*1.2;const spacing={before,after:0,line:Math.round(lineH*20),lineRule:D.LineRuleType.EXACT};
     const run=(e,extra={})=>new D.TextRun({text:e.text,bold:e.bold,boldComplexScript:e.bold,size:Math.max(10,Math.round(e.size*2)),sizeComplexScript:Math.max(10,Math.round(e.size*2)),font:{ascii:'Arial',hAnsi:'Arial',cs:'Arial'},rightToLeft:e.rtl,color:e.color,...extra});
     if(prose){out.push(new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.START,spacing,children:prose.flatMap((e,q)=>q?[new D.TextRun({text:' '}),run(e)]:[run(e)])}));continue}
@@ -973,30 +973,37 @@ async function toDocxStruct(){const D=await lib('docx');const n=S.pages.length;c
     let h=1;while(r+h<nr){const x0=L(c+w-1),x1=Rr(c);let ok=!hasH(ys[r+h],x0,x1);for(let q=1;q<w&&ok;q++)if(hasV(L(c+q-1),ys[r+h],ys[r+h+1]))ok=false;if(!ok)break;h++}
     for(let a=0;a<h;a++)for(let b=0;b<w;b++)seen.add((r+a)+','+(c+b));cells.push({r,c,w,h,x0:L(c+w-1),x1:Rr(c),y0:ys[r],y1:ys[r+h]})}
    const rows=[];for(let r=0;r<nr;r++){const rc=cells.filter(q=>q.r===r).sort((a,b)=>a.c-b.c);
-    rows.push(new D.TableRow({height:{value:Math.round((ys[r+1]-ys[r])*20),rule:D.HeightRule.ATLEAST},cantSplit:true,children:rc.map(q=>{
+    let fits=true;const kidsR=rc.map(q=>{
      const box={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1};const els=[...segs.filter(e=>inBox((e.x0+e.x1)/2,e.base-e.fh*.35,box)),...fields.filter(f=>inBox((f.x0+f.x1)/2,f.y,box,.5))];
-     els.forEach(e=>e.used=true);const {paras:ps}=paras(els,box,q.y0+1,{pad:3});
+     els.forEach(e=>e.used=true);const {paras:ps,bottom:pb}=paras(els,box,q.y0+1,{pad:3,cell:true});if(pb>q.y1+.5)fits=false;
      return new D.TableCell({columnSpan:q.w>1?q.w:undefined,rowSpan:q.h>1?q.h:undefined,width:{size:Math.round((q.x1-q.x0)*20),type:D.WidthType.DXA},
       margins:{top:0,bottom:0,left:60,right:60},verticalAlign:D.VerticalAlign.TOP,
       borders:{top:hasH(q.y0,q.x0,q.x1)?LINE:NONE,bottom:hasH(q.y1,q.x0,q.x1)?LINE:NONE,right:hasV(q.x1,q.y0,q.y1)?LINE:NONE,left:hasV(q.x0,q.y0,q.y1)?LINE:NONE},
-      children:ps.length?ps:[new D.Paragraph({children:[],spacing:{before:0,after:0,line:Math.round(Math.min(12,(q.y1-q.y0)*.8)*20),lineRule:D.LineRuleType.EXACT}})]})})}))}
+      children:ps.length?ps:[new D.Paragraph({children:[],spacing:{before:0,after:0,line:Math.round(Math.min(12,(q.y1-q.y0)*.8)*20),lineRule:D.LineRuleType.EXACT}})]})});
+    rows.push(new D.TableRow({height:{value:Math.round((ys[r+1]-ys[r])*20),rule:fits?D.HeightRule.EXACT:D.HeightRule.ATLEAST},cantSplit:true,children:kidsR}))}
    return new D.Table({rows,visuallyRightToLeft:true,layout:D.TableLayoutType.FIXED,columnWidths:Array.from({length:nc},(_,c)=>Math.round((Rr(c)-L(c))*20)),width:{size:Math.round((t.x1-t.x0)*20),type:D.WidthType.DXA},
     indent:{size:Math.round(Math.max(0,X1-t.x1)*20),type:D.WidthType.DXA},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE,insideHorizontal:NONE,insideVertical:NONE}})};
   // assemble page
-  const kids=[];const tablesB=tables.map(t=>({t,top:t.y0}));
+  const GAPS={sum:0,list:[]};let K=1;const build=()=>{GAPS.sum=0;GAPS.list=[];segs.forEach(e=>{e.used=e.done=false});fields.forEach(e=>{e.used=e.done=false});
+  const kids=[];
   const freeEls=()=>[...segs.filter(e=>!e.used&&!tables.some(t=>inBox((e.x0+e.x1)/2,e.base-e.fh*.35,t))),...fields.filter(f=>!f.used&&!tables.some(t=>inBox((f.x0+f.x1)/2,f.y,t,1)))];
   const pageBox={x0:X0,x1:X1};let cursor=Y0;const free=freeEls();
-  const tableObjs=tables.map(t=>({t,obj:mkTable(t)}));
+  const tableObjs=tables.map(t=>({t,obj:mkTable(t)}));tables.forEach(t=>{segs.forEach(e=>{if(e.used)e.inT=true});fields.forEach(e=>{if(e.used)e.inT=true})});
   for(let k=0;k<=tables.length;k++){const lim=k<tables.length?tables[k].y0:Infinity;const chunk=free.filter(e=>e.base>=cursor-2&&e.base<lim&&!e.done);chunk.forEach(e=>e.done=true);
    if(chunk.length){const {paras:ps,bottom}=paras(chunk,pageBox,cursor);kids.push(...ps);cursor=bottom}
-   if(k<tables.length){const t=tables[k];const gap=Math.max(1,t.y0-cursor);kids.push(new D.Paragraph({spacing:{before:0,after:0,line:Math.round(gap*20),lineRule:D.LineRuleType.EXACT},children:[]}));kids.push(tableObjs[k].obj);cursor=t.y1}}
+   if(k<tables.length){const t=tables[k];const gap=Math.max(1,t.y0-cursor);GAPS.sum+=gap-1;GAPS.list.push([t.y0,gap-1]);kids.push(new D.Paragraph({spacing:{before:0,after:0,line:Math.max(20,Math.round((1+(gap-1)*K)*20)),lineRule:D.LineRuleType.EXACT},children:[]}));kids.push(tableObjs[k].obj);cursor=t.y1}}
+  return {kids,bottom:cursor}};
+  // fit the page: content height must leave slack for Word's own metrics, so nothing spills to an extra page
+  const mt=Math.max(8,Y0-14),mb=14;let res=build();const avail=P.h-mt-mb-(Y0-14>24?0:0),need=res.bottom-Y0+2,target=avail*.94;
+  if(need>target&&GAPS.sum>0){K=Math.max(.35,1-(need-target)/GAPS.sum);res=build()}
+  const kids=res.kids;
   // pictures (logo, signature) as floating images
-  const picRuns=[];for(const b of pics){const x=Math.max(0,b.x0),y=Math.max(0,b.y0),w=Math.min(P.w,b.x1)-x,h=Math.min(P.h,b.y1)-y;if(w<4||h<4)continue;const cc=document.createElement('canvas');cc.width=Math.round(w*sc);cc.height=Math.round(h*sc);const c2=cc.getContext('2d');c2.drawImage(cv,x*sc,y*sc,w*sc,h*sc,0,0,cc.width,cc.height);
+  const picRuns=[];for(const b of pics){const x=Math.max(0,b.x0),y=Math.max(0,b.y0),w=Math.min(P.w,b.x1)-x,h=Math.min(P.h,b.y1)-y;const ys=y-(1-K)*GAPS.list.filter(g=>g[0]<=y+h*.5).reduce((a,g)=>a+g[1],0);if(w<4||h<4)continue;const cc=document.createElement('canvas');cc.width=Math.round(w*sc);cc.height=Math.round(h*sc);const c2=cc.getContext('2d');c2.drawImage(cv,x*sc,y*sc,w*sc,h*sc,0,0,cc.width,cc.height);
    const id=c2.getImageData(0,0,cc.width,cc.height),d=id.data;for(let q=0;q<d.length;q+=4)if(d[q]>245&&d[q+1]>245&&d[q+2]>245)d[q+3]=0;c2.putImageData(id,0,0);
-   picRuns.push(new D.ImageRun({data:await cvBytes(cc),transformation:{width:Math.round(w/72*96),height:Math.round(h/72*96)},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(x*12700)},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:Math.round(y*12700)},allowOverlap:true,behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}}))}
+   picRuns.push(new D.ImageRun({data:await cvBytes(cc),transformation:{width:Math.round(w/72*96),height:Math.round(h/72*96)},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(x*12700)},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:Math.round(ys*12700)},allowOverlap:true,behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}}))}
   if(picRuns.length)kids.unshift(new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:picRuns}));
   if(!kids.length)kids.push(new D.Paragraph({children:[]}));
-  sections.push({properties:{page:{size:{width:Math.round(P.w*20),height:Math.round(P.h*20)},margin:{top:Math.round(Math.max(0,Y0-14)*20),bottom:200,left:Math.round(X0*20),right:Math.round((P.w-X1)*20),header:0,footer:0}}},children:kids})}
+  sections.push({properties:{type:i?D.SectionType.NEXT_PAGE:undefined,page:{size:{width:Math.round(P.w*20),height:Math.round(P.h*20)},margin:{top:Math.round(mt*20),bottom:Math.round(mb*20),left:Math.round(X0*20),right:Math.round((P.w-X1)*20),header:0,footer:0}}},children:kids})}
  const doc=new D.Document({creator:'PDF Studio',styles:{default:{document:{run:{font:'Arial',size:20,rightToLeft:true},paragraph:{bidirectional:true}}}},sections});
  return D.Packer.toBlob(doc)}
 async function toDocxLayout(){const D=await lib('docx');const n=S.pages.length;const sections=[];
