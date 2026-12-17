@@ -975,26 +975,35 @@ async function toDocxStruct(){const D=await lib('docx');const n=S.pages.length;c
     const hs=G.map(r=>{const gp=gapOf(r);const h=Math.max(2,gp*sk+(r.bot-Math.max(r.top,prev)));prev=r.bot;return h});
     pp.forEach(p=>{p.a=G.findIndex(r=>r.bot>p.y0);p.b=G.length-1-[...G].reverse().findIndex(r=>r.top<p.y1);if(p.a<0)p.a=0;if(p.b<p.a)p.b=p.a;const tot=hs.slice(p.a,p.b+1).reduce((x,y)=>x+y,0);if(tot<p.h+1)hs[p.b]+=p.h+1-tot;p.c0=ci(p.x0);p.c1=ci(p.x1)});
     const trs=G.map((r,ri)=>{const cells=[];const items=[...r.cl.map(c=>({c0:ci(c.x0),c1:ci(c.x1),c})),...pp.filter(p=>p.a===ri).map(p=>({c0:p.c0,c1:p.c1,p})),...pp.filter(p=>p.a<ri&&p.b>=ri).map(p=>({c0:p.c0,c1:p.c1,cont:true}))].filter(o=>o.c1>o.c0).sort((a,b)=>a.c0-b.c0);
-     let col=0;const gapCell=(a,b)=>{if(b>a)cells.push(new D.TableCell({columnSpan:b-a>1?b-a:undefined,width:{size:Math.round((xs[b]-xs[a])*20),type:D.WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[tinyP()]}))};
-     for(const o of items){if(o.c0<col&&!o.cont)continue;if(o.c0<col)continue;gapCell(col,o.c0);col=o.c1;const span=o.c1-o.c0,wd=Math.round((xs[o.c1]-xs[o.c0])*20);
-      if(o.cont){cells.push(new D.TableCell({columnSpan:span>1?span:undefined,verticalMerge:D.VerticalMergeType.CONTINUE,width:{size:wd,type:D.WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[tinyP()]}));continue}
-      if(o.p){cells.push(new D.TableCell({columnSpan:span>1?span:undefined,verticalMerge:o.p.b>o.p.a?D.VerticalMergeType.RESTART:undefined,width:{size:wd,type:D.WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},verticalAlign:D.VerticalAlign.CENTER,borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[picRun(o.p)]})]}));continue}
+     let col=0;const gapCell=(a,b)=>{if(b>a)cells.push(new D.TableCell({columnSpan:b-a>1?b-a:undefined,width:{size:pct((xs[b]-xs[a])/width*100),type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:0,right:0},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[tinyP()]}))};
+     for(const o of items){if(o.c0<col&&!o.cont)continue;if(o.c0<col)continue;gapCell(col,o.c0);col=o.c1;const span=o.c1-o.c0,wd=pct((xs[o.c1]-xs[o.c0])/width*100);
+      if(o.cont){cells.push(new D.TableCell({columnSpan:span>1?span:undefined,verticalMerge:D.VerticalMergeType.CONTINUE,width:{size:wd,type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:0,right:0},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[tinyP()]}));continue}
+      if(o.p){cells.push(new D.TableCell({columnSpan:span>1?span:undefined,verticalMerge:o.p.b>o.p.a?D.VerticalMergeType.RESTART:undefined,width:{size:wd,type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:0,right:0},verticalAlign:D.VerticalAlign.CENTER,borders:{top:NONE,bottom:NONE,left:NONE,right:NONE},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[picRun(o.p)]})]}));continue}
       const c=o.c,isF=c.els.some(e=>e.kind==='f');const tx=c.els.flatMap(e=>e.kind==='f'?(e.vals||[]):[e]).sort((a,b)=>b.x1-a.x1);const fh=Math.max(r.fh,...tx.map(t=>t.size));
       const allNum=tx.length&&tx.every(t=>!t.rtl);const al=tx.length===1&&isF&&Math.abs((tx[0].x0+tx[0].x1)/2-(c.x0+c.x1)/2)<(c.x1-c.x0)*.12?D.AlignmentType.CENTER:(tx.length===1&&tx[0].anchorL&&!isF?D.AlignmentType.END:D.AlignmentType.START);
-      cells.push(new D.TableCell({columnSpan:span>1?span:undefined,width:{size:wd,type:D.WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},verticalAlign:D.VerticalAlign.BOTTOM,borders:{top:NONE,left:NONE,right:NONE,bottom:isF?LINE:NONE},
+      cells.push(new D.TableCell({columnSpan:span>1?span:undefined,width:{size:wd,type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:0,right:0},verticalAlign:D.VerticalAlign.BOTTOM,borders:{top:NONE,left:NONE,right:NONE,bottom:isF?LINE:NONE},
        children:[...(c.pic?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[picRun(c.pic,hs[ri]-(tx.length?fh*1.25:0)-4)]})]:[]),...(tx.length||!c.pic?[new D.Paragraph({bidirectional:true,alignment:al,spacing:{before:0,after:0,line:Math.round(Math.min(c.pic?fh*1.2:hs[ri],fh*1.2)*20),lineRule:D.LineRuleType.EXACT},children:tx.flatMap((t,q)=>q?[new D.TextRun({text:' '}),run(t)]:[run(t)])})]:[])]}))}
-     gapCell(col,nc);return new D.TableRow({height:{value:Math.round(hs[ri]*20),rule:D.HeightRule.EXACT},cantSplit:true,children:cells})});
-    out.push(new D.Table({rows:trs,layout:D.TableLayoutType.FIXED,columnWidths:xs.slice(1).map((v,q)=>Math.round((v-xs[q])*20)),width:{size:Math.round(width*20),type:D.WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},
+     gapCell(col,nc);return new D.TableRow({height:{value:Math.round(hs[ri]*20),rule:D.HeightRule.ATLEAST},cantSplit:true,children:cells})});
+    out.push(new D.Table({rows:trs,layout:D.TableLayoutType.FIXED,columnWidths:xs.slice(1).map((v,q)=>Math.round((v-xs[q])*20)),width:{size:100,type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:0,right:0},
      indent:{size:Math.round((bx0-(opts.left??bx0))*20),type:D.WidthType.DXA},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE,insideHorizontal:NONE,insideVertical:NONE}}))};
    let G=[];const flushG=()=>{if(G.length){emitGrid(G);G=[]}};
+   const listStart=/^[\u202A\s]*(\(?\d+[).]|\(?[א-ת]{1,2}[).]\s|[•\-–]\s)/;const pct=v=>Math.round(v*100)/100;
    for(let k=0;k<rows.length;k++){const r=rows[k];const els=r.els.sort((a,b)=>b.x1-a.x1);const fh=r.fh;const one=!r.force&&els.length===1&&els[0].kind==='t'?els[0]:null;
-    const edge=one&&bx1-one.x1<6,center=one&&!edge&&Math.abs((one.x0+one.x1)/2-(bx0+bx1)/2)<width*.05;
-    if(!one||(!edge&&!center)){G.push(r);continue}
-    flushG();let prose=[one];
-    if((one.x1-one.x0)>width*.7)while(k+1<rows.length){const nx=rows[k+1];const o=!nx.force&&nx.els.length===1&&nx.els[0].kind==='t'?nx.els[0]:null;if(o&&bx1-o.x1<6&&Math.abs(o.size-one.size)<.6&&nx.base-rows[k].base<fh*1.8&&(prose.at(-1).x1-prose.at(-1).x0)>width*.7&&!/^[\u202A\s]*(\(?\d+[).]|[א-ת][.)]\s|[•\-–]\s)/.test(o.text)){prose.push(o);k++}else break}
-    const gp=gapOf(r);const lastBase=prose.at(-1).base;prev=lastBase+fh*.28;const lineH=prose.length>1?(lastBase-r.base)/(prose.length-1):fh*1.2;
+    let hang=null;if(!r.force&&els.length===2&&els.every(e=>e.kind==='t')){const [lb,tx]=els;if(lb.x1-lb.x0<Math.min(70,width*.2)&&tx.x1<lb.x0+1&&lb.x0-tx.x1<60&&tx.x0-bx0<width*.3)hang={lb,tx}}
+    if(!one&&!hang){G.push(r);continue}
+    flushG();const head=hang?hang.tx:one;const center=one&&bx1-one.x1>=6&&(one.x1-one.x0)<width*.8&&Math.abs((one.x0+one.x1)/2-(bx0+bx1)/2)<width*.05;const anchor=head.x1;
+    // a real paragraph: continuation lines with the same right edge merge, so Word re-wraps the text itself (also in mobile view)
+    const firstX1=hang?hang.lb.x1:anchor;let contX1=null;
+    const lines=[head];if(!center)while(k+1<rows.length){const nx=rows[k+1];const o=!nx.force&&nx.els.length===1&&nx.els[0].kind==='t'?nx.els[0]:null;const pr=lines.at(-1);
+     if(!o||Math.abs(o.fh-head.fh)>=.6||nx.base-rows[k].base>=fh*1.8||pr.x0-bx0>=Math.max(40,width*.25)||listStart.test(o.text))break;
+     if(contX1===null){if(o.x1>firstX1+40||o.x1<firstX1-40||(hang&&o.x1<hang.tx.x1-4))break;contX1=o.x1}else if(Math.abs(o.x1-contX1)>=4)break;
+     lines.push(o);k++}
+    const gp=gapOf(r);const lastBase=rows[k].base;prev=lastBase+fh*.28;const lineH=lines.length>1?(lastBase-r.base)/(lines.length-1):fh*1.2;
     if(out.length&&out.at(-1) instanceof D.Table&&gp*sk<1)out.push(tinyP());
-    out.push(new D.Paragraph({bidirectional:true,alignment:center?D.AlignmentType.CENTER:D.AlignmentType.START,spacing:{before:Math.round(gp*sk*20),after:0,line:Math.round(lineH*20),lineRule:D.LineRuleType.EXACT},children:prose.flatMap((e,q)=>q?[new D.TextRun({text:' '}),run(e)]:[run(e)])}))}
+    const body=contX1??(hang?hang.tx.x1:firstX1);const ind=Math.max(0,bx1-body);const dh=firstX1-body;
+    const indent=center?undefined:{start:Math.round(ind*20),...(dh>2?{hanging:Math.round(dh*20)}:dh<-2?{firstLine:Math.round(-dh*20)}:{})};
+    const szs=lines.map(e=>e.size).sort((a,b)=>a-b),pSize=szs[Math.floor(szs.length/2)];const kids=[];if(hang){kids.push(run(hang.lb));kids.push(Math.abs(hang.tx.x1-body)<4?new D.TextRun({children:[new D.Tab()]}):new D.TextRun({text:'  '}))}lines.forEach((e,q)=>{if(q)kids.push(new D.TextRun({text:' '}));kids.push(run(lines.length>1?{...e,size:pSize}:e))});
+    out.push(new D.Paragraph({bidirectional:true,alignment:center?D.AlignmentType.CENTER:D.AlignmentType.START,indent,spacing:{before:Math.round(gp*sk*20),after:0,line:Math.round(lineH*20),lineRule:D.LineRuleType.EXACT},children:kids}))}
    flushG();return {paras:out,bottom:prev}};
   // table builder
   const mkTable=t=>{const xs=snapA([t.x0,t.x1,...t.V.map(v=>v.x)],2),ys=snapA([t.y0,t.y1,...t.H.map(h=>h.y)],2);const nc=xs.length-1,nr=ys.length-1;
@@ -1006,15 +1015,15 @@ async function toDocxStruct(){const D=await lib('docx');const n=S.pages.length;c
    const rows=[];for(let r=0;r<nr;r++){const rc=[...cells.filter(q=>q.r===r),...cells.filter(q=>q.r<r&&q.r+q.h>r).map(q=>({...q,cont:true}))].sort((a,b)=>a.c-b.c);
     let fits=true;const kidsR=rc.map(q=>{
      const bord={top:NONE,bottom:hasH(q.y1,q.x0,q.x1)?LINE:NONE,right:hasV(q.x1,q.y0,q.y1)?LINE:NONE,left:hasV(q.x0,q.y0,q.y1)?LINE:NONE};
-     if(q.cont)return new D.TableCell({columnSpan:q.w>1?q.w:undefined,verticalMerge:D.VerticalMergeType.CONTINUE,width:{size:Math.round((q.x1-q.x0)*20),type:D.WidthType.DXA},margins:{top:0,bottom:0,left:60,right:60},borders:bord,children:[tinyP()]});
+     if(q.cont)return new D.TableCell({columnSpan:q.w>1?q.w:undefined,verticalMerge:D.VerticalMergeType.CONTINUE,width:{size:Math.round((q.x1-q.x0)/(t.x1-t.x0)*10000)/100,type:D.WidthType.PERCENTAGE},margins:{top:0,bottom:0,left:60,right:60},borders:bord,children:[tinyP()]});
      const box={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1};const els=[...segs.filter(e=>inBox((e.x0+e.x1)/2,e.base-e.fh*.35,box)),...fields.filter(f=>inBox((f.x0+f.x1)/2,f.y,box,.5)),...picEls.filter(p=>inBox((p.x0+p.x1)/2,(p.y0+p.y1)/2,box))];
      els.forEach(e=>e.used=true);const {paras:ps,bottom:pb}=paras(els,box,q.y0+1,{pad:3,cell:true});if(pb>q.y1+.5)fits=false;if(ps.length&&ps.at(-1) instanceof D.Table)ps.push(tinyP());
-     return new D.TableCell({columnSpan:q.w>1?q.w:undefined,verticalMerge:q.h>1?D.VerticalMergeType.RESTART:undefined,width:{size:Math.round((q.x1-q.x0)*20),type:D.WidthType.DXA},
+     return new D.TableCell({columnSpan:q.w>1?q.w:undefined,verticalMerge:q.h>1?D.VerticalMergeType.RESTART:undefined,width:{size:Math.round((q.x1-q.x0)/(t.x1-t.x0)*10000)/100,type:D.WidthType.PERCENTAGE},
       margins:{top:0,bottom:0,left:60,right:60},verticalAlign:D.VerticalAlign.TOP,...(t.fill?{shading:{fill:t.fill,type:D.ShadingType.CLEAR,color:'auto'}}:{}),
       borders:{top:hasH(q.y0,q.x0,q.x1)?LINE:NONE,bottom:hasH(q.y1,q.x0,q.x1)?LINE:NONE,right:hasV(q.x1,q.y0,q.y1)?LINE:NONE,left:hasV(q.x0,q.y0,q.y1)?LINE:NONE},
       children:ps.length?ps:[new D.Paragraph({children:[],spacing:{before:0,after:0,line:Math.round(Math.min(12,(q.y1-q.y0)*.8)*20),lineRule:D.LineRuleType.EXACT}})]})});
-    rows.push(new D.TableRow({height:{value:Math.round((ys[r+1]-ys[r])*20),rule:fits?D.HeightRule.EXACT:D.HeightRule.ATLEAST},cantSplit:true,children:kidsR}))}
-   return new D.Table({rows,layout:D.TableLayoutType.FIXED,columnWidths:xs.slice(1).map((v,c)=>Math.round((v-xs[c])*20)),width:{size:Math.round((t.x1-t.x0)*20),type:D.WidthType.DXA},
+    rows.push(new D.TableRow({height:{value:Math.round((ys[r+1]-ys[r])*20),rule:D.HeightRule.ATLEAST},cantSplit:true,children:kidsR}))}
+   return new D.Table({rows,layout:D.TableLayoutType.FIXED,columnWidths:xs.slice(1).map((v,c)=>Math.round((v-xs[c])*20)),width:{size:Math.min(100,Math.round((t.x1-t.x0)/(X1-X0)*10000)/100),type:D.WidthType.PERCENTAGE},
     indent:{size:Math.round(Math.max(0,t.x0-X0)*20),type:D.WidthType.DXA},borders:{top:NONE,bottom:NONE,left:NONE,right:NONE,insideHorizontal:NONE,insideVertical:NONE}})};
   // assemble page
   const GAPS={sum:0,list:[]};let K=1;const build=()=>{GAPS.sum=0;GAPS.list=[];[...segs,...fields,...picEls].forEach(e=>{e.used=e.done=false});
